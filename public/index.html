@@ -22,6 +22,7 @@
 :root[data-theme="dark"]{--bg:#0d1511;--card:#0d1511;--ink:#e6efe9;--ink2:#9db1a6;--line:#25362d;--accent:#6aa7f2;
 --warn-bg:#3a2a08;--warn-ink:#ffd48a;--crit-bg:#3d1613;--crit-ink:#ffb4aa;--info-bg:#14305a;--info-ink:#b9d4ff;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
 h1,h2,p,ol{margin:0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -413,13 +414,12 @@ function render(){
   var chip=$('chip'),ct=$('chip-text'),src=$('src');
   if(S.mode==='sample'){chip.dataset.state='sample';ct.textContent='Sample data';}
   else if(fresh){chip.dataset.state='live';ct.textContent='Live · '+ago(latest.ts);}
-  else if(latest){chip.dataset.state='offline';ct.textContent='Station offline · last seen '+ago(latest.ts);}
-  else{chip.dataset.state='offline';ct.textContent='Waiting for the station';}
+  else{chip.dataset.state='forecast';ct.textContent='Forecast';}
 
   /* temperature */
   var temp=null;
   if(fresh){temp=latest.tempF;src.textContent=S.mode==='sample'?'Example reading from the station':'From the station in Apex · '+ago(latest.ts);}
-  else if(hourly){temp=hourly.temperature;src.textContent='From the weather.gov forecast (station not reporting)';}
+  else if(hourly){temp=hourly.temperature;src.textContent='From the weather.gov forecast';}
   else{src.textContent='No data yet';}
   $('temp').textContent=temp==null?'--':Math.round(temp);
 
@@ -464,15 +464,18 @@ function render(){
   var wm=hourly&&hourly.windSpeed?String(hourly.windSpeed).match(/^(.*?)\s*mph$/):null;
   var wind=hourly&&hourly.windSpeed?(wm?esc((hourly.windDirection||'')+' '+wm[1])+'<small>mph</small>':esc((hourly.windDirection||'')+' '+hourly.windSpeed)):null;
   var tiles=[];
-  tiles.push(tile('Humidity',fresh?Math.round(latest.rh)+'<small>%</small>':'--',fresh?'<span class="tag">Measured here</span>':'Waiting for station'));
-  var pv='--',ps='Waiting for station';
-  if(fresh&&latest.pressInHg!=null){pv=latest.pressInHg.toFixed(2)+'<small>inHg</small>';ps=tr?'<span style="display:inline-flex;align-items:center;gap:4px">'+icons[tr.k==='fast'||tr.k==='down'?'down':tr.k==='up'||tr.k==='upfast'?'up':'flat']+tr.t+'</span>':'Collecting 3 hours of data';}
-  tiles.push(tile('Pressure',pv,ps));
-  tiles.push(tile('Dew point',fresh?Math.round(dewPointF(latest.tempF,latest.rh))+'<small>°F</small>':'--',fresh?'<span class="tag">Calculated</span>':'Waiting for station'));
+  if(fresh){
+    tiles.push(tile('Humidity',Math.round(latest.rh)+'<small>%</small>','<span class="tag">Measured here</span>'));
+    var pv='--',ps='Collecting 3 hours of data';
+    if(latest.pressInHg!=null){pv=latest.pressInHg.toFixed(2)+'<small>inHg</small>';ps=tr?'<span style="display:inline-flex;align-items:center;gap:4px">'+icons[tr.k==='fast'||tr.k==='down'?'down':tr.k==='up'||tr.k==='upfast'?'up':'flat']+tr.t+'</span>':ps;}
+    tiles.push(tile('Pressure',pv,ps));
+    tiles.push(tile('Dew point',Math.round(dewPointF(latest.tempF,latest.rh))+'<small>°F</small>','<span class="tag">Calculated</span>'));
+  }
   tiles.push(tile('Wind',wind?wind:'--',wind?'<span class="tag">From the forecast</span>':'No data yet'));
   $('tiles').innerHTML=tiles.join('');
 
-  /* charts */
+  /* charts: only when the station is reporting */
+  $('history').hidden=!fresh;
   var hist=st&&st.history?st.history:[];
   drawChart($('c-temp'),hist.map(function(h){return {t:h.ts,v:h.tempF}}),{unit:'°F',dec:0,min:6,name:'Temperature'});
   var histP=hist.filter(function(h){return h.pressInHg!=null});
