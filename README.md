@@ -58,3 +58,4 @@ Expect `ok`. A wrong token gives 404. Then reload the page and the Live chip sho
 ## Not built yet
 
 Telegram alerts (freeze, rain tomorrow, sensor offline, daily summary), UptimeRobot, Weather Underground and Weathercloud uploads, the rain-gauge entry form, the quiz game, a PNG icon for iPhone Home Screen.
+
