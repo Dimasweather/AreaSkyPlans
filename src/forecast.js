@@ -1,5 +1,5 @@
 // Fetches the Apex forecast, hourly forecast and active alerts from weather.gov (National Weather Service).
-// No key needed. NWS asks for a User-Agent with contact info: set NWS_CONTACT (an email or website) in Cloudflare.
+// No key needed. NWS asks for a User-Agent with contact info: set NWS_CONTACT (an email or website) as a secret in Cloudflare.
 const LAT = 35.7327;
 const LON = -78.8503;
 

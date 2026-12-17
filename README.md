@@ -17,7 +17,7 @@ Use two-step verification on every account. Never paste passwords, tokens or key
 3. **Connect the Worker.** In Cloudflare go to Workers and Pages, then Create, then Import a repository, and pick the repo. Build command is empty. Deploy command is `npx wrangler deploy`. The site will be at `dimas-sky.<your-account>.workers.dev`.
 4. **Set the secrets.** In the Worker's Settings, Variables and Secrets:
    - `INGEST_TOKEN` (secret): a long random string, 24+ characters. Keep it only in Cloudflare and in the gateway.
-   - `NWS_CONTACT` (text): an email address for weather.gov to reach you (for example the weather email). It goes in the User-Agent.
+   - `NWS_CONTACT` (secret, optional): an email address for weather.gov to reach you (for example the weather email). It goes in the User-Agent. It is a secret on purpose, because plain variables get wiped on every deploy.
 5. **Check the page.** Open the workers.dev address. At first it says "Offline" for the sensor and shows the weather.gov forecast. Without the sensor, the temperature tile will be empty until the first reading arrives.
 
 ## Connect the Ecowitt gateway (when it arrives, about Jan 4)

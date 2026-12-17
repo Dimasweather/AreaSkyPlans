@@ -4,13 +4,10 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-06-05",
   "workers_dev": true,
+  "keep_vars": true,
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "kv_namespaces": [
     // No id on purpose: Wrangler creates the storage in your account on first deploy.
     { "binding": "WX" }
-  ],
-  "vars": {
-    // An email or website NWS can contact if the forecast requests misbehave (shown only to weather.gov)
-    "NWS_CONTACT": ""
-  }
+  ]
 }

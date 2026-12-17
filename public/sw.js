@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
     fetch(req)
       .then((res) => {
         const copy = res.clone();
-        if (res.ok) caches.open(CACHE).then((c) => c.put(req, copy));
+        if (res.status === 200) caches.open(CACHE).then((c) => c.put(req, copy));
         return res;
       })
       .catch(() => caches.match(req).then((hit) => hit || (isApi ? new Response('{}', { status: 503 }) : caches.match('index.html'))))
