@@ -9,18 +9,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Plan: one phone-width column. A sky panel whose colours follow the real sun, then calm cards.
-   Boldness lives only in the sky and the giant temperature; everything else stays quiet. */
-:root{--bg:#f2f5f9;--card:#fff;--ink:#0f1b2d;--ink2:#4a5a70;--line:#d9e1ec;--accent:#1f6fd1;--sun:#ffd166;
---warn-bg:#fff1d6;--warn-ink:#6b4200;--crit-bg:#fde4e1;--crit-ink:#8e1b10;--info-bg:#e3eefc;--info-ink:#0f3d7a;
---display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#121c30;--ink:#e8eef8;--ink2:#9fb0c8;--line:#243452;--accent:#6aa7f2;
+@font-face{font-family:'Unbounded';src:url(fonts/unbounded.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Figtree';src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+/* Plan: the sky (coloured by the real sun) holds one big temperature and one bottle that fills to
+   tomorrow's rain chance, a nod to the homemade bottle rain gauge. Everything below is quiet ruled lists, no cards. */
+:root{--bg:#edf1ee;--card:#edf1ee;--ink:#14201b;--ink2:#4b5d54;--line:#c4d1ca;--accent:#1d6fd6;--sun:#ffc247;
+--warn-bg:#fff1d6;--warn-ink:#6b4200;--crit-bg:#fde4e1;--crit-ink:#8e1b10;--info-bg:#dfeafb;--info-ink:#0f3d7a;
+--display:'Unbounded',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1511;--card:#0d1511;--ink:#e6efe9;--ink2:#9db1a6;--line:#25362d;--accent:#6aa7f2;
 --warn-bg:#3a2a08;--warn-ink:#ffd48a;--crit-bg:#3d1613;--crit-ink:#ffb4aa;--info-bg:#14305a;--info-ink:#b9d4ff;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1220;--card:#121c30;--ink:#e8eef8;--ink2:#9fb0c8;--line:#243452;--accent:#6aa7f2;
+:root[data-theme="dark"]{--bg:#0d1511;--card:#0d1511;--ink:#e6efe9;--ink2:#9db1a6;--line:#25362d;--accent:#6aa7f2;
 --warn-bg:#3a2a08;--warn-ink:#ffd48a;--crit-bg:#3d1613;--crit-ink:#ffb4aa;--info-bg:#14305a;--info-ink:#b9d4ff;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
@@ -80,6 +80,7 @@ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
 <p class="src" id="src">Checking the station</p>
 <p class="cond" id="cond"></p>
 <p class="hilo" id="hilo"></p>
+<div class="rain" id="rain" hidden></div>
 <p class="summary" id="summary"></p>
 <div class="pills" id="pills"></div>
 <figure class="arc" aria-label="Sun today">
@@ -123,7 +124,7 @@ details.tv table{width:100%;border-collapse:collapse;margin-top:4px;font-variant
 details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid var(--line)}
 .tvwrap{max-height:220px;overflow:auto}
 </style>
-<h2>Last 24 hours at the station</h2>
+<h2>The last 24 hours</h2>
 <article class="chart"><h3>Temperature</h3><p class="sub">°F, measured outside</p><div class="plot" id="c-temp"></div><details class="tv"><summary>View as table</summary><div class="tvwrap" id="t-temp"></div></details></article>
 <article class="chart"><h3>Air pressure</h3><p class="sub">inches of mercury. Falling pressure often comes before rain.</p><div class="plot" id="c-press"></div><details class="tv"><summary>View as table</summary><div class="tvwrap" id="t-press"></div></details></article>
 </section>
@@ -143,7 +144,7 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 .bar{position:relative;height:6px;border-radius:3px;background:var(--line)}
 .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--accent)}
 </style>
-<h2>7-day forecast</h2>
+<h2>The week ahead</h2>
 <ol class="days" id="days"></ol>
 </section>
 
@@ -157,6 +158,52 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 <p id="updated"></p>
 </footer>
 <style>
+/* Identity: sentence case, ruled lists, one memorable bottle. Must sit before the screen-size block. */
+body{font-feature-settings:"tnum" 1}
+.sky{padding-top:22px;padding-bottom:26px}
+.brand{font:600 15px/1 var(--display);letter-spacing:-.01em}
+.chip{font-size:13px}
+.place{margin-top:26px;font-size:15px}
+.temp{font:300 clamp(84px,26vw,148px)/.92 var(--display);letter-spacing:-.06em;margin-left:-.04em}
+.deg{font:400 clamp(24px,7vw,40px)/1 var(--display);margin-top:.35em;letter-spacing:0}
+.cond{font:500 19px/1.25 var(--display);letter-spacing:-.01em;margin-top:16px}
+.rain{display:flex;align-items:center;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.38)}
+.rain[hidden]{display:none}
+.bottle{width:44px;height:88px;flex:none;color:#fff;overflow:visible}
+.water{fill:#7cc4ff;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.water.go{transform:scaleY(1);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.rl{font-size:14px;color:rgba(255,255,255,.92)}
+.rp{font:500 40px/1.05 var(--display);letter-spacing:-.04em}
+.rp small{font:400 18px var(--display);margin-left:2px;letter-spacing:0}
+.rw{font-size:16px;font-weight:600}
+.summary{font-size:15px;max-width:40ch;margin-top:16px;color:rgba(255,255,255,.94)}
+.summary:empty{display:none}
+.pill{font-size:14px}
+.block{padding-top:34px}
+.block h2{font:500 19px/1.2 var(--display);letter-spacing:-.02em;text-transform:none;color:var(--ink);margin:0 0 6px}
+.tiles{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--ink)}
+.tile{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:baseline;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}
+.tile .l{grid-column:1;font-size:16px;font-weight:500;color:var(--ink)}
+.tile .v{grid-column:2;grid-row:1 / span 2;margin:0;font:500 24px/1.1 var(--display);letter-spacing:-.03em;text-align:right}
+.tile .s{grid-column:1;margin-top:2px;font-size:14px}
+.tag{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;padding:0;background:none;color:var(--ink2)}
+.chart{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:14px 0 6px;margin:0 0 18px}
+.chart h3{font:500 16px/1.2 var(--display);letter-spacing:-.02em}
+.days{background:none;border:0;border-top:1px solid var(--ink);border-radius:0}
+.day{padding:13px 0;border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.day .n{font:500 15px var(--display);letter-spacing:-.02em}
+.day .p{background:none;padding:0;border-radius:0;color:var(--accent);font-weight:700}
+.day .p.none{color:var(--ink2);font-weight:400}
+.foot{padding-left:max(20px,env(safe-area-inset-left))}
+.arc figcaption{display:grid;grid-template-columns:1fr 1fr;row-gap:2px}
+.arc figcaption span:last-child{text-align:right}
+#daylight{grid-column:1 / -1;grid-row:2;text-align:left}
+.bottle{width:56px;height:112px}
+.rain{gap:20px}
+.day{grid-template-columns:66px 1fr 44px}
+</style>
+<style>
 /* Screen sizes: watch, phone (default), tablet, computer */
 .sky{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 .block{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -167,8 +214,9 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
   .sky{padding:28px 32px 28px;border-radius:0 0 28px 28px}
   .summary{font-size:19px;max-width:44ch}
   .block{padding:28px 28px 0}
-  .tiles{grid-template-columns:repeat(4,1fr)}
-  #history{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .tiles{grid-template-columns:1fr 1fr;column-gap:36px}
+  .tile:nth-child(2){border-top:0}
+  #history{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}
   #history h2{grid-column:1 / -1}
   #history .chart{margin-bottom:14px;min-width:0}
   .foot{padding:28px 32px 48px}
@@ -181,8 +229,7 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
   #now,#history,#week{grid-column:2;padding-left:36px;padding-right:36px}
   #now{padding-top:36px}
   .foot{grid-column:1 / -1;border-top:1px solid var(--line);margin-top:32px}
-  .tiles{gap:14px}
-  .day{padding:14px 20px}
+  .day{padding:15px 0}
 }
 @media (min-width:1500px){
   .app{max-width:1400px;grid-template-columns:440px minmax(0,1fr)}
@@ -203,7 +250,7 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
   .chip{font-size:11px;padding:3px 8px}
   .place{margin-top:10px;font-size:12px;text-align:center}
   .temp-row{justify-content:center}
-  .temp{font-size:68px}
+  .temp{font-size:64px}
   .deg{font-size:22px}
   .src,.hilo,.cond{text-align:center}
   .cond{font-size:17px;margin-top:8px}
@@ -216,11 +263,16 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
   .block{padding:14px 10px 0}
   .block h2{font-size:12px}
   .tiles{grid-template-columns:1fr;gap:8px}
-  .tile{padding:10px 12px;border-radius:14px}
-  .tile .v{font-size:22px;margin-top:2px}
+  .tile{padding:8px 0}
+  .tile .v{font-size:20px}
+  .rain{justify-content:center;gap:10px;margin-top:12px;padding-top:10px}
+  .bottle{width:28px;height:56px}
+  .rp{font-size:26px}
+  .rl{font-size:11px}
+  .rw{font-size:12px}
   .tile .s{display:none}
   #history{display:none}
-  .day{grid-template-columns:40px 1fr 36px;padding:8px 10px;gap:2px 8px}
+  .day{grid-template-columns:46px 1fr 36px;padding:8px 0;gap:2px 8px}
   .day .c{display:none}
   .range{grid-template-columns:28px 1fr 28px;font-size:12px}
   .foot{padding:14px 12px 28px;font-size:11px}
@@ -319,6 +371,18 @@ var icons={
   flat:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>'
 };
 
+function rainHTML(pop,word){
+  var BODY=66,top=88-BODY,wh=BODY*Math.max(0,Math.min(100,pop))/100,go=S.rainShown?' go':'';
+  S.rainShown=true;
+  if(!go)setTimeout(function(){var w=document.querySelector('.water');if(w)w.classList.add('go')},60);
+  return '<svg class="bottle" viewBox="0 0 48 96" aria-hidden="true"><defs><clipPath id="bc"><rect x="9" y="'+top+'" width="30" height="'+BODY+'" rx="4"/></clipPath></defs>'+
+    '<g clip-path="url(#bc)"><rect class="water'+go+'" x="9" y="'+(88-wh).toFixed(1)+'" width="30" height="'+wh.toFixed(1)+'"/></g>'+
+    '<path d="M4 6h40L31 '+top+'H17z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>'+
+    '<rect x="9" y="'+top+'" width="30" height="'+BODY+'" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>'+
+    [25,50,75].map(function(t){var y=88-BODY*t/100;return '<path d="M9 '+y.toFixed(1)+'h'+(t===50?10:6)+'" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}).join('')+
+    '</svg><div><div class="rl">Rain tomorrow</div><div class="rp">'+pop+'<small>%</small></div><div class="rw">'+word+'</div></div>';
+}
+
 function groupDays(periods){
   var out=[],i=0;
   while(i<periods.length&&out.length<7){
@@ -368,14 +432,12 @@ function render(){
 
   /* tomorrow's rain + hero line */
   var tmrwKey=dateKey(new Date(now.getTime()+864e5)),tm=days.filter(function(d){return d.key===tmrwKey})[0];
-  var parts=[];
-  if(cond&&temp!=null)parts.push(cond+', '+Math.round(temp)+'°.');
-  var pills=[];
+  var parts=[],pills=[],rainOn=false;
   if(tm){
     var pop=tm.pop,w=pop>=60?'Rain likely':pop>=30?'Rain possible':'Rain unlikely';
-    parts.push(w+' tomorrow ('+pop+'%).');
-    pills.push('<span class="pill">'+icons.drop+w+' tomorrow · '+pop+'%</span>');
+    $('rain').innerHTML=rainHTML(pop,w);rainOn=true;
   }
+  $('rain').hidden=!rainOn;
   var tr=pressureTrend(st&&st.history);
   if(tr&&fresh&&(tr.k==='down'||tr.k==='fast'))parts.push('Pressure is falling at the station.');
   $('summary').textContent=parts.join(' ');
@@ -400,12 +462,12 @@ function render(){
   var wm=hourly&&hourly.windSpeed?String(hourly.windSpeed).match(/^(.*?)\s*mph$/):null;
   var wind=hourly&&hourly.windSpeed?(wm?esc((hourly.windDirection||'')+' '+wm[1])+'<small>mph</small>':esc((hourly.windDirection||'')+' '+hourly.windSpeed)):null;
   var tiles=[];
-  tiles.push(tile('Humidity',fresh?Math.round(latest.rh)+'<small>%</small>':'--',fresh?'<span class="tag">Station</span>':'Waiting for station'));
+  tiles.push(tile('Humidity',fresh?Math.round(latest.rh)+'<small>%</small>':'--',fresh?'<span class="tag">Measured here</span>':'Waiting for station'));
   var pv='--',ps='Waiting for station';
   if(fresh&&latest.pressInHg!=null){pv=latest.pressInHg.toFixed(2)+'<small>inHg</small>';ps=tr?'<span style="display:inline-flex;align-items:center;gap:4px">'+icons[tr.k==='fast'||tr.k==='down'?'down':tr.k==='up'||tr.k==='upfast'?'up':'flat']+tr.t+'</span>':'Collecting 3 hours of data';}
   tiles.push(tile('Pressure',pv,ps));
   tiles.push(tile('Dew point',fresh?Math.round(dewPointF(latest.tempF,latest.rh))+'<small>°F</small>':'--',fresh?'<span class="tag">Calculated</span>':'Waiting for station'));
-  tiles.push(tile('Wind',wind?wind:'--',wind?'<span class="tag">Forecast</span>':'No data yet'));
+  tiles.push(tile('Wind',wind?wind:'--',wind?'<span class="tag">From the forecast</span>':'No data yet'));
   $('tiles').innerHTML=tiles.join('');
 
   /* charts */
