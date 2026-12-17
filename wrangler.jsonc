@@ -6,8 +6,8 @@
   "workers_dev": true,
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "kv_namespaces": [
-    // Run: npx wrangler kv namespace create WX   then paste the id it prints:
-    { "binding": "WX", "id": "13a85c94b52a40bab4b543d3c3f5cc86" }
+    // No id on purpose: Wrangler creates the storage in your account on first deploy.
+    { "binding": "WX" }
   ],
   "vars": {
     // An email or website NWS can contact if the forecast requests misbehave (shown only to weather.gov)
