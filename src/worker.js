@@ -5,6 +5,8 @@
 import { handleForecast } from './forecast.js';
 import { handleLatest } from './latest.js';
 import { handleIngest } from './ingest.js';
+import { handleTelegramHook, handleTelegramSetup } from './telegram.js';
+import { runAlerts, describeNow } from './alerts.js';
 
 export default {
   async fetch(request, env) {
@@ -16,9 +18,15 @@ export default {
       try { token = decodeURIComponent(path.slice('/api/ingest/'.length)); } catch (e) { /* bad encoding */ }
       return handleIngest(request, env, token);
     }
+    const safe = (s) => { try { return decodeURIComponent(s); } catch (e) { return ''; } };
+    if (path.startsWith('/api/telegram/hook/')) return handleTelegramHook(request, env, safe(path.slice('/api/telegram/hook/'.length)), () => describeNow(env));
+    if (path.startsWith('/api/telegram/setup/')) return handleTelegramSetup(request, env, safe(path.slice('/api/telegram/setup/'.length)));
     if (path.startsWith('/api/')) return new Response('not found', { status: 404 });
     return env.ASSETS.fetch(request);
   },
 
-  // Later: a scheduled() function here will check for freeze / rain and send the Telegram alerts.
+  // Cron Trigger (every 15 minutes): freeze, rain-tomorrow, morning summary and station-quiet alerts on Telegram.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runAlerts(env).catch(() => {}));
+  },
 };

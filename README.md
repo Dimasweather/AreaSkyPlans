@@ -26,6 +26,16 @@ In the WS View Plus app: Device settings, then Customized, then turn on, protoco
 
 **Test this on day one.** Some gateways only speak plain HTTP, and workers.dev only accepts HTTPS. If the readings never show up, tell Claude. The fix is a tiny relay (for example on Render) that takes the HTTP upload and forwards it over HTTPS.
 
+## Telegram alerts (do this with your dad)
+
+What it sends: a morning summary (after 7 AM), a freeze warning (after 3 PM when tonight's low is 32°F or colder), a rain-tomorrow heads-up (after 5 PM when the chance is 60% or more), and a message if the station goes quiet for 45 minutes (and when it comes back). Each one is sent at most once a day. It checks every 15 minutes.
+
+1. In Telegram, open **@BotFather**, send `/newbot`, and pick a name and a username. BotFather gives you a long token. Don't paste it anywhere except Cloudflare.
+2. In the Worker's **Settings → Variables and Secrets**, add two secrets: `TELEGRAM_BOT_TOKEN` (the token) and `TELEGRAM_JOIN_CODE` (a short code you make up, letters and numbers only).
+3. Make sure `INGEST_TOKEN` uses only letters, numbers, `_` and `-`. Telegram's check needs that.
+4. Open `https://YOUR-HOST/api/telegram/setup/YOUR_INGEST_TOKEN` once in a browser. It should say "Done".
+5. In Telegram, message your bot: `/start YOUR_JOIN_CODE`. Family can join the same way (up to 20 people). `/now` shows the weather, `/stop` stops messages.
+
 ## Other stations that work
 
 Any Wi-Fi station with a "customized server" upload can send readings here. Ecowitt gateways (WS View Plus app) and Ambient Weather WS-2902 consoles (awnet app) both do. For Ambient, use protocol "Ambient Weather" (or Wunderground), port 80 or 443, and the path `/api/ingest/<your INGEST_TOKEN>?` with the question mark at the end, because the console adds its readings right after it.
