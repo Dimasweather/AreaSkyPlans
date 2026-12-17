@@ -26,6 +26,10 @@ In the WS View Plus app: Device settings, then Customized, then turn on, protoco
 
 **Test this on day one.** Some gateways only speak plain HTTP, and workers.dev only accepts HTTPS. If the readings never show up, tell Claude. The fix is a tiny relay (for example on Render) that takes the HTTP upload and forwards it over HTTPS.
 
+## Other stations that work
+
+Any Wi-Fi station with a "customized server" upload can send readings here. Ecowitt gateways (WS View Plus app) and Ambient Weather WS-2902 consoles (awnet app) both do. For Ambient, use protocol "Ambient Weather" (or Wunderground), port 80 or 443, and the path `/api/ingest/<your INGEST_TOKEN>?` with the question mark at the end, because the console adds its readings right after it.
+
 ## Test the upload without the gateway
 
 ```

@@ -29,7 +29,7 @@ export async function handleIngest(request, env, token) {
   // Ecowitt field names: tempf, humidity (outdoor), baromrelin / baromabsin (pressure in inHg)
   const tempF = num(data.tempf);
   const rh = num(data.humidity);
-  const press = num(data.baromrelin ?? data.baromabsin);
+  const press = num(data.baromrelin ?? data.baromin ?? data.baromabsin); // Ecowitt, Wunderground-style and Ambient consoles
 
   // Throw away impossible readings so a glitch never reaches the page.
   if (tempF === null || tempF < -40 || tempF > 130) return new Response('bad temperature', { status: 400 });
