@@ -72,11 +72,12 @@ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
 </style>
 <header class="top">
 <div class="brand">Dima's Sky</div>
-<div class="chip" id="chip" data-state="loading" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="chip-text">Loading</span></div>
+<div class="top-r"><div class="chip" id="chip" data-state="loading" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="chip-text">Loading</span></div>
+<button type="button" class="unit" id="unit" aria-label="Temperature unit: switch between Fahrenheit and Celsius"></button></div>
 </header>
 <div class="alerts" id="alerts" hidden></div>
 <p class="place">Apex, North Carolina · <span id="clock">--</span></p>
-<div class="temp-row"><h1 class="temp" id="temp" aria-label="Current temperature">--</h1><span class="deg" aria-hidden="true">°F</span></div>
+<div class="temp-row"><h1 class="temp" id="temp" aria-label="Current temperature">--</h1><span class="deg" id="deg" aria-hidden="true">°F</span></div>
 <p class="src" id="src">Checking the station</p>
 <p class="cond" id="cond"></p>
 <p class="hilo" id="hilo"></p>
@@ -125,7 +126,7 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 .tvwrap{max-height:220px;overflow:auto}
 </style>
 <h2>The last 24 hours</h2>
-<article class="chart"><h3>Temperature</h3><p class="sub">°F, measured outside</p><div class="plot" id="c-temp"></div><details class="tv"><summary>View as table</summary><div class="tvwrap" id="t-temp"></div></details></article>
+<article class="chart"><h3>Temperature</h3><p class="sub" id="sub-temp">°F, measured outside</p><div class="plot" id="c-temp"></div><details class="tv"><summary>View as table</summary><div class="tvwrap" id="t-temp"></div></details></article>
 <article class="chart"><h3>Air pressure</h3><p class="sub">inches of mercury. Falling pressure often comes before rain.</p><div class="plot" id="c-press"></div><details class="tv"><summary>View as table</summary><div class="tvwrap" id="t-press"></div></details></article>
 </section>
 
@@ -202,6 +203,11 @@ body{font-feature-settings:"tnum" 1}
 .bottle{width:56px;height:112px}
 .rain{gap:20px}
 .day{grid-template-columns:66px 1fr 44px}
+.top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.unit{display:inline-flex;padding:2px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;font:600 13px/1 var(--body);cursor:pointer;min-height:34px;align-items:stretch}
+.unit span{display:flex;align-items:center;padding:0 10px;border-radius:999px}
+.unit span.on{background:#fff;color:#14201b}
+.unit:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <style>
 /* Screen sizes: watch, phone (default), tablet, computer */
@@ -365,6 +371,9 @@ function sampleForecast(){
 
 /* ---------- render ---------- */
 var S={station:null,fc:null,mode:'loading'};
+var UNIT=(function(){try{return localStorage.getItem('dsUnit')==='C'?'C':'F'}catch(e){return 'F'}})();
+function cv(f){return UNIT==='C'?(f-32)*5/9:f}
+function dg(f){return Math.round(cv(f))}
 var icons={
   drop:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
   snow:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7L4 17"/></svg>',
@@ -421,7 +430,9 @@ function render(){
   if(fresh){temp=latest.tempF;src.textContent=S.mode==='sample'?'Example reading from the station':'From the station in Apex · '+ago(latest.ts);}
   else if(hourly){temp=hourly.temperature;src.textContent='From the weather.gov forecast';}
   else{src.textContent='No data yet';}
-  $('temp').textContent=temp==null?'--':Math.round(temp);
+  $('temp').textContent=temp==null?'--':dg(temp);
+  $('deg').textContent='°'+UNIT;$('sub-temp').textContent='°'+UNIT+', measured outside';
+  $('unit').innerHTML='<span class="'+(UNIT==='F'?'on':'')+'">°F</span><span class="'+(UNIT==='C'?'on':'')+'">°C</span>';
 
   /* forecast pieces */
   var days=fc&&fc.periods?groupDays(fc.periods):[];
@@ -429,7 +440,7 @@ function render(){
   $('cond').textContent=cond||'';
   var t0=days.filter(function(d){return d.key===today})[0];
   var hiLo='';
-  if(t0){hiLo=(t0.hi!=null?'High '+t0.hi+'°':'')+(t0.hi!=null&&t0.lo!=null?' · ':'')+(t0.lo!=null?'Low '+t0.lo+'°':'');}
+  if(t0){hiLo=(t0.hi!=null?'High '+dg(t0.hi)+'°':'')+(t0.hi!=null&&t0.lo!=null?' · ':'')+(t0.lo!=null?'Low '+dg(t0.lo)+'°':'');}
   $('hilo').textContent=hiLo;
 
   /* tomorrow's rain + hero line */
@@ -444,7 +455,7 @@ function render(){
   if(tr&&fresh&&(tr.k==='down'||tr.k==='fast'))parts.push('Pressure is falling at the station.');
   $('summary').textContent=parts.join(' ');
   var night=fc&&fc.periods?fc.periods.filter(function(p){return !p.isDaytime})[0]:null;
-  if(night&&night.temperature<=32)pills.push('<span class="pill freeze">'+icons.snow+'Freeze tonight · low '+night.temperature+'°</span>');
+  if(night&&night.temperature<=32)pills.push('<span class="pill freeze">'+icons.snow+'Freeze tonight · low '+dg(night.temperature)+'°</span>');
   $('pills').innerHTML=pills.join('');
 
   /* alerts */
@@ -469,7 +480,7 @@ function render(){
     var pv='--',ps='Collecting 3 hours of data';
     if(latest.pressInHg!=null){pv=latest.pressInHg.toFixed(2)+'<small>inHg</small>';ps=tr?'<span style="display:inline-flex;align-items:center;gap:4px">'+icons[tr.k==='fast'||tr.k==='down'?'down':tr.k==='up'||tr.k==='upfast'?'up':'flat']+tr.t+'</span>':ps;}
     tiles.push(tile('Pressure',pv,ps));
-    tiles.push(tile('Dew point',Math.round(dewPointF(latest.tempF,latest.rh))+'<small>°F</small>','<span class="tag">Calculated</span>'));
+    tiles.push(tile('Dew point',dg(dewPointF(latest.tempF,latest.rh))+'<small>°'+UNIT+'</small>','<span class="tag">Calculated</span>'));
   }
   tiles.push(tile('Wind',wind?wind:'--',wind?'<span class="tag">From the forecast</span>':'No data yet'));
   $('tiles').innerHTML=tiles.join('');
@@ -477,10 +488,10 @@ function render(){
   /* charts: only when the station is reporting */
   $('history').hidden=!fresh;
   var hist=st&&st.history?st.history:[];
-  drawChart($('c-temp'),hist.map(function(h){return {t:h.ts,v:h.tempF}}),{unit:'°F',dec:0,min:6,name:'Temperature'});
+  drawChart($('c-temp'),hist.map(function(h){return {t:h.ts,v:cv(h.tempF)}}),{unit:'°'+UNIT,dec:0,min:UNIT==='C'?3.5:6,name:'Temperature'});
   var histP=hist.filter(function(h){return h.pressInHg!=null});
   drawChart($('c-press'),histP.map(function(h){return {t:h.ts,v:h.pressInHg}}),{unit:' inHg',dec:2,min:0.12,name:'Pressure'});
-  tableView($('t-temp'),hist,function(h){return h.tempF.toFixed(0)+'°F'},'Temperature');
+  tableView($('t-temp'),hist,function(h){return cv(h.tempF).toFixed(0)+'°'+UNIT},'Temperature');
   tableView($('t-press'),histP,function(h){return h.pressInHg.toFixed(2)+' inHg'},'Pressure');
 
   /* 7-day */
@@ -492,7 +503,7 @@ function render(){
     var label=d.key===today?'Today':fmtDay.format(d.start);
     return '<li class="day"><span class="n">'+label+'</span><span class="c">'+esc(d.cond)+'</span>'+
       (d.pop>=20?'<span class="p" aria-label="'+d.pop+' percent chance of rain">'+d.pop+'%</span>':'<span class="p none" aria-hidden="true">–</span>')+
-      '<div class="range"><b>'+(d.lo!=null?d.lo+'°':'')+'</b><span class="bar" aria-hidden="true"><i style="left:'+left+'%;width:'+wid+'%"></i></span><span>'+(d.hi!=null?d.hi+'°':'')+'</span></div></li>';
+      '<div class="range"><b>'+(d.lo!=null?dg(d.lo)+'°':'')+'</b><span class="bar" aria-hidden="true"><i style="left:'+left+'%;width:'+wid+'%"></i></span><span>'+(d.hi!=null?dg(d.hi)+'°':'')+'</span></div></li>';
   }).join('')||'<li class="day"><span class="c" style="grid-column:1/-1">The forecast is not available right now.</span></li>';
 
   $('sample-note').hidden=S.mode!=='sample';
@@ -555,6 +566,11 @@ function load(){
     render();
   });
 }
+$('unit').addEventListener('click',function(){
+  UNIT=UNIT==='F'?'C':'F';
+  try{localStorage.setItem('dsUnit',UNIT)}catch(e){}
+  render();
+});
 function tick(){var n=new Date();$('clock').textContent=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'long',hour:'numeric',minute:'2-digit'}).format(n)}
 tick();setInterval(tick,30000);
 load();setInterval(load,5*60000);
