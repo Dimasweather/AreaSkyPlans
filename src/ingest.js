@@ -1,0 +1,57 @@
+// The Ecowitt GW1100 gateway sends readings here (Ecowitt "customized" upload, or Wunderground style).
+// The <secret> in the path is the only password the gateway can send, so keep it private.
+// Set INGEST_TOKEN as a secret in Cloudflare, and bind a KV namespace called WX.
+//
+// Free KV allows about 1,000 writes a day, so we save at most once every 5 minutes and keep
+// one history point every 10 minutes for 24 hours (about 288 writes a day).
+const SAVE_EVERY_MS = 5 * 60 * 1000;
+const HISTORY_EVERY_MS = 10 * 60 * 1000;
+const KEEP_MS = 24 * 60 * 60 * 1000;
+
+const num = (v) => {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+export async function handleIngest(request, env, token) {
+  if (!env.INGEST_TOKEN || token !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
+  if (!env.WX) return new Response('storage not set up', { status: 500 });
+  if (request.method !== 'POST' && request.method !== 'GET') return new Response('method not allowed', { status: 405 });
+
+  const data = {};
+  new URL(request.url).searchParams.forEach((v, k) => (data[k] = v));
+  if (request.method === 'POST') {
+    const type = request.headers.get('content-type') || '';
+    if (type.includes('json')) Object.assign(data, await request.json().catch(() => ({})));
+    else new URLSearchParams(await request.text()).forEach((v, k) => (data[k] = v));
+  }
+
+  // Ecowitt field names: tempf, humidity (outdoor), baromrelin / baromabsin (pressure in inHg)
+  const tempF = num(data.tempf);
+  const rh = num(data.humidity);
+  const press = num(data.baromrelin ?? data.baromabsin);
+
+  // Throw away impossible readings so a glitch never reaches the page.
+  if (tempF === null || tempF < -40 || tempF > 130) return new Response('bad temperature', { status: 400 });
+  if (rh === null || rh < 0 || rh > 100) return new Response('bad humidity', { status: 400 });
+  const pressOk = press !== null && press > 25 && press < 32;
+
+  const now = Date.now();
+  const prev = (await env.WX.get('state', 'json')) || { latest: null, history: [] };
+  if (prev.latest && now - prev.latest.ts < SAVE_EVERY_MS) return new Response('ok');
+
+  const reading = {
+    ts: now,
+    tempF: Math.round(tempF * 10) / 10,
+    rh: Math.round(rh),
+    pressInHg: pressOk ? Math.round(press * 1000) / 1000 : prev.latest?.pressInHg ?? null,
+  };
+
+  const history = prev.history || [];
+  const lastPoint = history[history.length - 1];
+  if (!lastPoint || now - lastPoint.ts >= HISTORY_EVERY_MS) history.push(reading);
+  while (history.length && history[0].ts < now - KEEP_MS) history.shift();
+
+  await env.WX.put('state', JSON.stringify({ latest: reading, history }));
+  return new Response('ok');
+}

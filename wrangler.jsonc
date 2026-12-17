@@ -1,0 +1,16 @@
+{
+  // Dima's Sky: one Worker serving the page from ./public and the API from ./src
+  "name": "dimas-sky",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-06-05",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "kv_namespaces": [
+    // Run: npx wrangler kv namespace create WX   then paste the id it prints:
+    { "binding": "WX", "id": "PASTE_KV_NAMESPACE_ID_HERE" }
+  ],
+  "vars": {
+    // An email or website NWS can contact if the forecast requests misbehave (shown only to weather.gov)
+    "NWS_CONTACT": ""
+  }
+}
