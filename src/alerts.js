@@ -2,6 +2,7 @@
 //   morning summary (after 7 AM), freeze tonight (after 3 PM), rain likely tomorrow (after 5 PM),
 //   and a heads-up to the owner when the station goes quiet (and when it comes back).
 // Each message type is sent at most once a day. State is kept in KV under "alertstate".
+// Broadcast alerts stay in °F. /now respects each person's unit preference (°F or °C).
 import { fetchForecast } from './forecast.js';
 import { sendToAll } from './telegram.js';
 
@@ -31,13 +32,18 @@ function currentTemp(station, fc, now) {
 }
 const rainWord = (p) => (p >= 60 ? 'rain likely' : p >= 30 ? 'rain possible' : 'rain unlikely');
 
-export async function describeNow(env, now = new Date(), forecastFn = fetchForecast) {
+function fmtTemp(tempF, unit) {
+  if (unit === 'C') return Math.round((tempF - 32) * 5 / 9) + '°C';
+  return Math.round(tempF) + '°F';
+}
+
+export async function describeNow(env, unit = 'F', now = new Date(), forecastFn = fetchForecast) {
   const station = env.WX ? await env.WX.get('state', 'json') : null;
   let fc = null;
   try { fc = await forecastFn(env); } catch (e) { /* forecast down */ }
   const cur = currentTemp(station, fc, now);
   const lines = [];
-  if (cur) lines.push(`Right now in Apex: ${cur.t}°F (${cur.src}).`);
+  if (cur) lines.push(`Right now in Apex: ${fmtTemp(cur.t, unit)} (${cur.src}).`);
   const h = fc && fc.hourly && fc.hourly[0];
   if (h) lines.push(h.shortForecast + '.');
   const pop = fc ? tomorrowPop(fc, now) : null;
