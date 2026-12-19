@@ -19,7 +19,9 @@ export default {
       return handleIngest(request, env, token);
     }
     const safe = (s) => { try { return decodeURIComponent(s); } catch (e) { return ''; } };
-    if (path.startsWith('/api/telegram/hook/')) return handleTelegramHook(request, env, safe(path.slice('/api/telegram/hook/'.length)), () => describeNow(env));
+    if (path.startsWith('/api/telegram/hook/')) {
+      return handleTelegramHook(request, env, safe(path.slice('/api/telegram/hook/'.length)), (unit) => describeNow(env, unit));
+    }
     if (path.startsWith('/api/telegram/setup/')) return handleTelegramSetup(request, env, safe(path.slice('/api/telegram/setup/'.length)));
     if (path.startsWith('/api/')) return new Response('not found', { status: 404 });
     return env.ASSETS.fetch(request);
