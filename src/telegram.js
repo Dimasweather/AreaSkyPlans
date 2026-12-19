@@ -1,15 +1,24 @@
-// Telegram helpers for Dima's Sky.
+// Telegram helpers for Dima's Sky (truesky).
 // Secrets in Cloudflare:
 //   TELEGRAM_BOT_TOKEN  from @BotFather (never paste it anywhere else)
-//   TELEGRAM_JOIN_CODE  a short code of letters and numbers; people send "/start <code>" to subscribe
-// Subscribers (Telegram chat ids) live in KV under "subs". No public sign-ups: you need the code.
-const MAX_SUBS = 20;
+// Subscribers (Telegram chat ids) live in KV under "subs".
+// Per-user unit preference lives in KV under "unit:<chatId>" ("F" or "C").
+const MAX_SUBS = 50;
 const tg = (env, method, body) =>
   fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
 
 async function getSubs(env) { return (await env.WX.get('subs', 'json')) || []; }
+
+async function getUnit(env, chatId) {
+  const u = await env.WX.get(`unit:${chatId}`);
+  return u === 'C' ? 'C' : 'F';
+}
+
+async function setUnit(env, chatId, unit) {
+  await env.WX.put(`unit:${chatId}`, unit === 'C' ? 'C' : 'F');
+}
 
 // Send one message to every subscriber. Returns how many got it.
 export async function sendToAll(env, text) {
@@ -27,9 +36,9 @@ export async function sendToAll(env, text) {
   return ok;
 }
 
-const HELP = "I'm the Dima's Sky bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Apex, NC.\n\nCommands:\n/now - the weather right now\n/stop - stop messages\n/help - this list";
+const HELP = `I'm the Dima's Sky bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Apex / Raleigh, NC.\n\nCommands:\n/now - the weather right now\n/f or /fahrenheit - show temperatures in °F\n/c or /celsius - show temperatures in °C\n/unit - show your current unit\n/stop - stop messages\n/help - this list`;
 
-export async function handleTelegramHook(request, env, token, nowText) {
+export async function handleTelegramHook(request, env, token, nowTextFn) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN || token !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405 });
   // Telegram echoes back the secret we gave it when we set the webhook (only possible with simple tokens)
@@ -47,22 +56,37 @@ export async function handleTelegramHook(request, env, token, nowText) {
   const isSub = subs.includes(chat);
 
   if (cmd === '/start' || cmd === '/join') {
-    const code = rest[0] || '';
-    if (isSub) { await reply("You're already signed up. Send /now for the weather."); }
-    else if (env.TELEGRAM_JOIN_CODE && code === env.TELEGRAM_JOIN_CODE) {
-      if (subs.length >= MAX_SUBS) { await reply('Sorry, the list is full.'); }
-      else {
-        await env.WX.put('subs', JSON.stringify([...subs, chat]));
-        await reply("You're in! You'll get freeze warnings, rain-tomorrow heads-ups and a morning summary.\n\n" + HELP);
-      }
-    } else { await reply('To sign up, send /start and then the join code Dima gave you.'); }
+    if (isSub) {
+      await reply("You're already signed up. Send /now for the weather.");
+    } else if (subs.length >= MAX_SUBS) {
+      await reply('Sorry, the list is full right now.');
+    } else {
+      await env.WX.put('subs', JSON.stringify([...subs, chat]));
+      await reply("You're in! You'll get freeze warnings, rain-tomorrow heads-ups and a morning summary.\n\n" + HELP);
+    }
   } else if (cmd === '/stop') {
     if (isSub) await env.WX.put('subs', JSON.stringify(subs.filter((s) => s !== chat)));
-    await reply("Okay, I won't send you any more messages. Send /start and the code to come back.");
+    await reply("Okay, I won't send you any more messages. Send /start anytime to come back.");
+  } else if (cmd === '/f' || cmd === '/fahrenheit') {
+    await setUnit(env, chat, 'F');
+    await reply('Got it — temperatures will show in °F for you. Try /now.');
+  } else if (cmd === '/c' || cmd === '/celsius') {
+    await setUnit(env, chat, 'C');
+    await reply('Got it — temperatures will show in °C for you. Try /now.');
+  } else if (cmd === '/unit') {
+    const u = await getUnit(env, chat);
+    await reply(u === 'C' ? 'You are set to °C. Send /f to switch to Fahrenheit.' : 'You are set to °F. Send /c to switch to Celsius.');
   } else if (cmd === '/now') {
-    await reply(isSub ? await nowText() : 'Send /start and the join code first.');
+    if (!isSub) {
+      await reply('Send /start first to join, then try /now.');
+    } else {
+      const unit = await getUnit(env, chat);
+      await reply(await nowTextFn(unit));
+    }
+  } else if (cmd === '/help') {
+    await reply(HELP);
   } else {
-    await reply(isSub ? HELP : 'To sign up, send /start and then the join code Dima gave you.');
+    await reply(isSub ? HELP : 'Send /start to join, then try /now or /help.');
   }
   return new Response('ok');
 }
@@ -75,7 +99,7 @@ export async function handleTelegramSetup(request, env, token) {
   if (/^[A-Za-z0-9_-]{1,256}$/.test(token)) body.secret_token = token;
   const r = await tg(env, 'setWebhook', body);
   const j = await r.json().catch(() => ({}));
-  return new Response(j.ok ? 'Done. The bot is connected. Now send /start and your join code to the bot in Telegram.' : 'Telegram said no: ' + (j.description || r.status), {
+  return new Response(j.ok ? 'Done. The bot is connected. Anyone can now send /start to join.' : 'Telegram said no: ' + (j.description || r.status), {
     status: j.ok ? 200 : 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 }
