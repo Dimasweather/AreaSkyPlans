@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dima's Sky</title>
-<meta name="theme-color" content="#0c3f86">
+<meta name="theme-color" content="#14468a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -34,9 +34,9 @@ h1,h2,p,ol{margin:0}
 
 <section class="sky" aria-label="Current weather in Apex">
 <style>
-body[data-sky=night]{--sky:linear-gradient(165deg,#050816 0%,#14244f 70%,#24386e 100%);--skytop:#050816}
+body[data-sky=night]{--sky:linear-gradient(180deg,#070d24 0%,#15245a 100%);--skytop:#070d24}
 body[data-sky=dawn]{--sky:linear-gradient(180deg,#2b2458 0%,#b0503f 100%);--skytop:#2b2458}
-body[data-sky=day]{--sky:linear-gradient(165deg,#0c3f86 0%,#2a78d0 55%,#69b4ef 100%);--skytop:#0c3f86}
+body[data-sky=day]{--sky:linear-gradient(180deg,#14468a 0%,#2f6fb8 100%);--skytop:#14468a}
 body[data-sky=dusk]{--sky:linear-gradient(180deg,#34204f 0%,#a8442f 100%);--skytop:#34204f}
 .app{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg)}
 .sky{background:var(--sky);color:#fff;padding:18px 20px 22px;transition:background .8s}
@@ -159,66 +159,57 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 <p id="updated"></p>
 </footer>
 <style>
-/* Redesign: phone-app sky. Temperature first, rain bottle second, readings in soft cards. */
-body{font-feature-settings:"tnum" 1;background:#e7eef6}
-:root{--bg:#e7eef6;--card:#ffffff;--ink:#122033;--ink2:#5b6b80;--line:#d5e0ee;--accent:#1d6fd6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#071018;--card:#101a27;--ink:#e7eef8;--ink2:#9aadc4;--line:#243246}}
-:root[data-theme="dark"]{--bg:#071018;--card:#101a27;--ink:#e7eef8;--ink2:#9aadc4;--line:#243246}
-.app{background:
-  radial-gradient(1200px 420px at 50% -40px, rgba(47,111,184,.18), transparent 60%),
-  var(--bg)}
-.sky{position:relative;overflow:hidden;margin:10px 10px 0;padding:20px 18px 22px;border-radius:28px;
-  box-shadow:0 18px 40px rgba(10,30,60,.22)}
-.sky::after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;
-  background:radial-gradient(circle, rgba(255,214,120,.55), transparent 68%);pointer-events:none}
-body[data-sky=night] .sky::after{background:radial-gradient(circle, rgba(180,200,255,.18), transparent 70%)}
-.brand{font:700 18px/1 var(--display);letter-spacing:-.02em}
-.chip{font-size:13px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px)}
-.place{margin-top:22px;font-size:14px;letter-spacing:.01em}
-.temp{font:300 clamp(88px,28vw,132px)/.88 var(--display);letter-spacing:-.055em}
-.deg{font:500 clamp(26px,8vw,40px)/1 var(--display);margin-top:.28em}
-.cond{font:600 22px/1.2 var(--display);margin-top:8px}
-.hilo{font-size:15px}
-.rain{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 14px;border-radius:18px;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-top:1px solid rgba(255,255,255,.28)}
+/* Identity: sentence case, ruled lists, one memorable bottle. Must sit before the screen-size block. */
+body{font-feature-settings:"tnum" 1}
+.sky{padding-top:22px;padding-bottom:26px}
+.brand{font:600 15px/1 var(--display);letter-spacing:-.01em}
+.chip{font-size:13px}
+.place{margin-top:26px;font-size:15px}
+.temp{font:300 clamp(84px,26vw,148px)/.92 var(--display);letter-spacing:-.06em;margin-left:-.04em}
+.deg{font:400 clamp(24px,7vw,40px)/1 var(--display);margin-top:.35em;letter-spacing:0}
+.cond{font:500 19px/1.25 var(--display);letter-spacing:-.01em;margin-top:16px}
+.rain{display:flex;align-items:center;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.38)}
 .rain[hidden]{display:none}
-.bottle{width:46px;height:92px;flex:none;color:#fff}
-.water{fill:#9fd6ff;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.bottle{width:44px;height:88px;flex:none;color:#fff;overflow:visible}
+.water{fill:#7cc4ff;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
 .water.go{transform:scaleY(1);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
-.rl{font-size:13px;color:rgba(255,255,255,.88)}
-.rp{font:600 34px/1 var(--display);letter-spacing:-.04em}
-.rp small{font:500 16px var(--display);margin-left:1px}
-.rw{font-size:15px;font-weight:650}
-.summary{font-size:15px;max-width:36ch;margin-top:14px;color:rgba(255,255,255,.94)}
+.rl{font-size:14px;color:rgba(255,255,255,.92)}
+.rp{font:500 40px/1.05 var(--display);letter-spacing:-.04em}
+.rp small{font:400 18px var(--display);margin-left:2px;letter-spacing:0}
+.rw{font-size:16px;font-weight:600}
+.summary{font-size:15px;max-width:40ch;margin-top:16px;color:rgba(255,255,255,.94)}
 .summary:empty{display:none}
-.pill{font-size:13px;background:rgba(255,255,255,.16)}
-.block{padding-top:22px}
-.block h2{font:650 13px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin:0 2px 10px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0}
-.tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset}
-.tile .l{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
-.tile .v{margin-top:6px;font:600 26px/1.1 var(--display);letter-spacing:-.03em;text-align:left}
-.tile .s{margin-top:6px;font-size:12px;color:var(--ink2)}
-.tag{font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;padding:0;background:none;color:var(--accent)}
-.chart{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px 8px;margin:0 0 10px;
-  box-shadow:0 8px 24px rgba(18,40,70,.04)}
-.chart h3{font:650 16px/1.2 var(--display)}
-.days{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.day{padding:12px 14px;border-top:1px solid var(--line)}
+.pill{font-size:14px}
+.block{padding-top:34px}
+.block h2{font:500 19px/1.2 var(--display);letter-spacing:-.02em;text-transform:none;color:var(--ink);margin:0 0 6px}
+.tiles{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--ink)}
+.tile{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:baseline;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}
+.tile .l{grid-column:1;font-size:16px;font-weight:500;color:var(--ink)}
+.tile .v{grid-column:2;grid-row:1 / span 2;margin:0;font:500 24px/1.1 var(--display);letter-spacing:-.03em;text-align:right}
+.tile .s{grid-column:1;margin-top:2px;font-size:14px}
+.tag{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;padding:0;background:none;color:var(--ink2)}
+.chart{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:14px 0 6px;margin:0 0 18px}
+.chart h3{font:500 16px/1.2 var(--display);letter-spacing:-.02em}
+.days{background:none;border:0;border-top:1px solid var(--ink);border-radius:0}
+.day{padding:13px 0;border-top:1px solid var(--line)}
 .day:first-child{border-top:0}
-.day .n{font:650 14px var(--display)}
-.day .p{background:var(--info-bg);padding:2px 6px;border-radius:8px;color:var(--info-ink);font-weight:700}
-.day .p.none{background:transparent;color:var(--ink2);font-weight:400}
-.foot{padding-left:max(18px,env(safe-area-inset-left))}
-.arc figcaption{display:flex;justify-content:space-between}
-#daylight{opacity:.9}
+.day .n{font:500 15px var(--display);letter-spacing:-.02em}
+.day .p{background:none;padding:0;border-radius:0;color:var(--accent);font-weight:700}
+.day .p.none{color:var(--ink2);font-weight:400}
+.foot{padding-left:max(20px,env(safe-area-inset-left))}
+.arc figcaption{display:grid;grid-template-columns:1fr 1fr;row-gap:2px}
+.arc figcaption span:last-child{text-align:right}
+#daylight{grid-column:1 / -1;grid-row:2;text-align:left}
+.bottle{width:56px;height:112px}
+.rain{gap:20px}
+.day{grid-template-columns:66px 1fr 44px}
 .top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.unit{display:inline-flex;padding:2px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;font:650 13px/1 var(--body);cursor:pointer;min-height:34px;align-items:stretch}
+.unit{display:inline-flex;padding:2px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;font:600 13px/1 var(--body);cursor:pointer;min-height:34px;align-items:stretch}
 .unit span{display:flex;align-items:center;padding:0 10px;border-radius:999px}
 .unit span.on{background:#fff;color:#14201b}
 .unit:focus-visible{outline:3px solid #fff;outline-offset:2px}
-
+</style>
+<style>
 /* Screen sizes: watch, phone (default), tablet, computer */
 .sky{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 .block{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -240,7 +231,7 @@ body[data-sky=night] .sky::after{background:radial-gradient(circle, rgba(180,200
 /* Computer: hero on the left, details on the right */
 @media (min-width:1100px){
   .app{max-width:1240px;display:grid;grid-template-columns:400px minmax(0,1fr);align-items:start;box-shadow:none}
-  .sky{grid-column:1;grid-row:1 / span 3;position:sticky;top:12px;min-height:calc(100vh - 24px);margin:12px 0 12px 12px;border-radius:28px;padding:32px 28px}
+  .sky{grid-column:1;grid-row:1 / span 3;position:sticky;top:0;min-height:100vh;border-radius:0;padding:36px 32px}
   #now,#history,#week{grid-column:2;padding-left:36px;padding-right:36px}
   #now{padding-top:36px}
   .foot{grid-column:2;margin:32px 36px 0;padding-left:0;padding-right:0;border-top:1px solid var(--line)}
