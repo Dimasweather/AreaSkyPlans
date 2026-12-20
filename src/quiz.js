@@ -8,7 +8,6 @@ export async function handleQuizGenerate(request, env) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*',
   };
   const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
   if (request.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
@@ -16,6 +15,7 @@ export async function handleQuizGenerate(request, env) {
 
   let input;
   try { input = await request.json(); } catch { return reply({ error: 'Invalid JSON request' }, 400); }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return reply({ error: 'Invalid request body' }, 400);
   const category = String(input.category || '');
   const difficulty = String(input.difficulty || '');
   const count = difficulty === 'regular' ? 4 : difficulty === 'big' ? 3 : 0;
