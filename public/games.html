@@ -107,13 +107,22 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 <body>
 <header><a class="brand" href="./">AreaSkyPlans</a></header>
 <main>
-<p class="eyebrow">Play · Learn · Explore</p>
-<h1>Games</h1>
-<p class="intro">Take a break and challenge yourself. Choose a game below.</p>
+<section class="hero">
+  <p class="eyebrow">PLAY · LEARN · EXPLORE</p>
+  <h1>Take a break. Play a little.</h1>
+  <p>Quick challenges, curious facts, and a chance to prove what you know. Pick a game and jump right in.</p>
+  <div class="hero-tags"><span>✨ Just for fun</span><span>🧠 Keep learning</span><span>🏆 Beat your best</span></div>
+</section>
+<p class="section-label">Choose your challenge</p>
 <a class="game" href="#quiz">
-  <div><h2>AreaSkyPlans Quiz</h2><p>Test your knowledge across 10 categories, then take on the Big Quiz.</p></div>
+  <div class="game-copy"><span class="game-icon" aria-hidden="true">🧠</span><div><h2>AreaSkyPlans Quiz</h2><p>10 categories, quick-fire questions, and a tougher Big Quiz round.</p></div></div>
   <span class="play">Play now →</span>
 </a>
+<div class="fun-strip" aria-label="Quiz highlights">
+  <div class="fun-tip"><b>⚡ Quick rounds</b>Seven questions to get started.</div>
+  <div class="fun-tip"><b>🔥 Big Quiz</b>Five harder questions worth double points.</div>
+  <div class="fun-tip"><b>🏅 Personal best</b>Keep playing and try to beat your score.</div>
+</div>
 <section class="block quiz-section" id="quiz" aria-labelledby="quiz-heading">
   <h2 id="quiz-heading">AreaSkyPlans Quiz</h2>
   <div class="quiz-shell">
