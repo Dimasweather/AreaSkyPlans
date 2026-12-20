@@ -4,7 +4,7 @@
 var CATEGORIES=['Tech','Nature','Weather','Filmmaking','Celebrities','Space & Astronomy','Science','Geography','Sports','History'];
 var bank={}; CATEGORIES.forEach(function(c){bank[c]={regular:[],big:[]};});
 function add(c,t,q,a,correct,why){bank[c][t].push({q:q,a:a,correct:correct,why:why});}
-function rows(c,t,items){items.forEach(function(x){add(c,t,x[0],x[1],x[2],x[3]);}}
+function rows(c,t,items){items.forEach(function(x){add(c,t,x[0],x[1],x[2],x[3]);});}
 rows('Tech','regular',[
 ['What does CPU stand for?',['Central Processing Unit','Computer Power Utility','Core Program Unit','Central Performance User'],0,'The CPU executes instructions and coordinates a computer’s work.'],
 ['Which language is primarily used to structure web pages?',['HTML','SQL','Python','C'],0,'HTML describes the structure and meaning of web content.'],
