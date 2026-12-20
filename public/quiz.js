@@ -342,7 +342,7 @@ rows('History','big',[
 ['Which dynasty built much of the Great Wall’s best-known surviving fortifications?',['Ming dynasty','Han dynasty','Qing dynasty','Tang dynasty'],0,'Many of the best-preserved Great Wall sections date to the Ming dynasty.']
 ]);
 
-var root=document.getElementById('quiz'),state=null;
+var root=document.getElementById('quiz'),state=null,generation=0;
 if(!root)return;
 var $=function(id){return root.querySelector('#'+id)};
 var bestKey='asqQuizBestV1',best=0;
@@ -370,8 +370,8 @@ async function getGroqQuestions(category,type,count){
  return data.questions;
 }
 async function prepareRound(category,type,count,builtInCount,used){
- var fallback=pickBuiltIn(category,type,count,used);
- var built=pickBuiltIn(category,type,builtInCount,used);
+ var fallback=pickBuiltIn(category,type,count,Object.assign({},used));
+ var built=pickBuiltIn(category,type,builtInCount,Object.assign({},used));
  try{
   var generated=await getGroqQuestions(category,type,count-builtInCount);
   return {items:shuffle(built.items.concat(generated)),used:built.used,generated:true};
@@ -381,25 +381,27 @@ async function prepareRound(category,type,count,builtInCount,used){
  }
 }
 async function beginRegular(){
+ var run=generation;
  state.phase='regular';state.regularIndex=0;
  $('quiz-kicker').textContent='PREPARING QUESTIONS…';
  $('quiz-question').textContent='Getting your questions ready…';
  $('quiz-options').innerHTML='';
  $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
  var p=await prepareRound(state.category,'regular',7,3,state.regularUsed);
- if(!state||state.cancelled)return;
+ if(!state||state.cancelled||run!==generation)return;
  state.regularSet=p.items;state.regularUsed=p.used;
  state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
 }
 async function beginBig(){
+ var run=generation;
  state.phase='big';state.bigIndex=0;state.bigStartScore=state.score;
  $('quiz-kicker').textContent='PREPARING BIG QUIZ…';
  $('quiz-question').textContent='Getting your harder questions ready…';
  $('quiz-options').innerHTML='';
  $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
  var p=await prepareRound(state.bigCategory,'big',5,2,state.bigUsed);
- if(!state||state.cancelled)return;
+ if(!state||state.cancelled||run!==generation)return;
  state.bigSet=p.items;state.bigUsed=p.used;
  state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
@@ -474,9 +476,9 @@ function finalResults(){
  $('final-best').textContent=best;$('final-rounds').textContent=state.round;
  show('final-results');
 }
-function stop(){if(!state)return;state.cancelled=true;finalResults();}
-function start(category){state=freshState(category);beginRegular();}
-function welcome(){state=null;$('welcome-best').textContent=best;show('welcome');}
+function stop(){if(!state)return;generation++;state.cancelled=true;finalResults();}
+function start(category){generation++;state=freshState(category);beginRegular();}
+function welcome(){generation++;state=null;$('welcome-best').textContent=best;show('welcome');}
 root.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||!root.contains(b))return;
  if(b.dataset.category){if(root.querySelector('[data-screen="big-pick"]:not([hidden])')){state.bigCategory=b.dataset.category;beginBig();}else{start(b.dataset.category);}return;}
