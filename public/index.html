@@ -295,13 +295,17 @@ body{font-feature-settings:"tnum" 1}
 <script>
 (function(){
 'use strict';
-var LAT=35.7327,LON=-78.8503,TZ='America/New_York',OFFLINE_MS=20*60*1000;
+var LAT=35.7327,LON=-78.8503,TZ='America/New_York',FRESH_MS=20*60*1000,OFFLINE_MS=45*60*1000;
 var $=function(id){return document.getElementById(id)};
 var fmtTime=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
 var fmtHour=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric'});
 var fmtDay=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short'});
 var fmtKey=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
 function dateKey(d){return fmtKey.format(d)}
+function tomorrowKey(d){
+  var p=dateKey(d).split('-').map(Number);
+  return new Date(Date.UTC(p[0],p[1]-1,p[2]+1)).toISOString().slice(0,10);
+}
 function hourOf(d){return +new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hour12:false}).format(d)%24}
 function ago(ms){var m=Math.round((Date.now()-ms)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);return h<48?h+' h ago':Math.round(h/24)+' days ago'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -416,7 +420,7 @@ function groupDays(periods){
 function render(){
   var st=S.station,fc=S.fc,now=new Date();
   var latest=st&&st.latest?st.latest:null;
-  var fresh=latest&&(S.mode==='sample'||now.getTime()-latest.ts<=OFFLINE_MS);
+  var age=latest?now.getTime()-latest.ts:null;\n  var fresh=latest&&(S.mode==='sample'||age<=FRESH_MS);
   var hourly=fc&&fc.hourly&&fc.hourly[0]?fc.hourly[0]:null;
   var today=dateKey(now),sun=sunTimes(today);
   document.body.setAttribute('data-sky',skyPhase(now,sun));
@@ -425,7 +429,7 @@ function render(){
   var chip=$('chip'),ct=$('chip-text'),src=$('src');
   if(S.mode==='sample'){chip.dataset.state='sample';ct.textContent='Sample data';}
   else if(fresh){chip.dataset.state='live';ct.textContent='Live · '+ago(latest.ts);}
-  else{chip.dataset.state='forecast';ct.textContent='Forecast';}
+  else if(latest&&age>OFFLINE_MS){chip.dataset.state='offline';ct.textContent='Station offline · '+ago(latest.ts);}\n  else{chip.dataset.state='forecast';ct.textContent='Forecast';}
 
   /* temperature */
   var temp=null;
@@ -446,7 +450,7 @@ function render(){
   $('hilo').textContent=hiLo;
 
   /* tomorrow's rain + hero line */
-  var tmrwKey=dateKey(new Date(now.getTime()+864e5)),tm=days.filter(function(d){return d.key===tmrwKey})[0];
+  var tmrwKey=tomorrowKey(now),tm=days.filter(function(d){return d.key===tmrwKey})[0];
   var parts=[],pills=[],rainOn=false;
   if(tm){
     var pop=tm.pop,w=pop>=60?'Rain likely':pop>=30?'Rain possible':'Rain unlikely';
