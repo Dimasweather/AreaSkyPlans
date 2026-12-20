@@ -390,7 +390,7 @@ function answer(btn){
  state.answered++;
  if(right){state.correct++;state.score+=isBig?2:1;}else state.incorrect++;
  if(state.score>best){best=state.score;try{localStorage.setItem(bestKey,String(best));}catch(e){}}
- $('quiz-score').textContent=state.score;$('quiz-answered').textContent=state.answered;
+ $('quiz-score').textContent=state.score;$('quiz-answered').textContent=state.answered;$('quiz-correct').textContent=state.correct;$('quiz-incorrect').textContent=state.incorrect;
  root.querySelectorAll('.quiz-answer').forEach(function(b){b.disabled=true;if(b.dataset.correct==='true')b.classList.add('is-correct');else if(b===btn)b.classList.add('is-wrong');});
  $('quiz-feedback').hidden=false;
  $('quiz-feedback').className='quiz-feedback '+(right?'correct':'incorrect');
