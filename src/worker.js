@@ -29,6 +29,8 @@ export default {
 
   // Cron Trigger (every 15 minutes): freeze, rain-tomorrow, morning summary and station-quiet alerts on Telegram.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runAlerts(env).catch(() => {}));
+    ctx.waitUntil(runAlerts(env).catch((error) => {
+      console.error('Scheduled weather alerts failed:', error);
+    }));
   },
 };
