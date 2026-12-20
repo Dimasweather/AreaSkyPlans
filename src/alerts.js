@@ -10,6 +10,10 @@ const TZ = 'America/New_York';
 const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 const hourFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hour12: false });
 const dateKey = (d) => keyFmt.format(d);
+function tomorrowKey(now) {
+  const [year, month, day] = dateKey(now).split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+}
 const hourOf = (d) => Number(hourFmt.format(d)) % 24;
 const OFFLINE_MIN = 45;
 const FRESH_MIN = 20;
@@ -18,7 +22,7 @@ function dayPeriods(fc, key) {
   return (fc && fc.periods ? fc.periods : []).filter((p) => dateKey(new Date(p.startTime)) === key);
 }
 export function tomorrowPop(fc, now) {
-  const ps = dayPeriods(fc, dateKey(new Date(now.getTime() + 864e5)));
+  const ps = dayPeriods(fc, tomorrowKey(now));
   return ps.length ? Math.max(...ps.map((p) => p.pop || 0)) : null;
 }
 export function tonightLow(fc) {
