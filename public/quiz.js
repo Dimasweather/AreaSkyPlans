@@ -349,22 +349,59 @@ var bestKey='asqQuizBestV1',best=0;
 try{best=Number(localStorage.getItem(bestKey))||0}catch(e){}
 function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=b[i];b[i]=b[j];b[j]=x;}return b;}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
-function freshState(category){return {category:category,phase:'regular',round:1,score:0,answered:0,correct:0,incorrect:0,regularIndex:0,bigIndex:0,regularSet:[],bigSet:[],regularUsed:{},bigUsed:{},current:null,locked:false,bigCategory:null};}
-function pickSet(category,type,count,used){
+function freshState(category){return {category:category,phase:'regular',round:1,score:0,answered:0,correct:0,incorrect:0,regularIndex:0,bigIndex:0,regularSet:[],bigSet:[],regularUsed:{},bigUsed:{},groqRecent:{},current:null,locked:false,bigCategory:null};}
+function pickBuiltIn(category,type,count,used){
  var pool=bank[category][type],available=pool.filter(function(q){return !used[pool.indexOf(q)]});
  if(available.length<count){used={};available=pool.slice();}
  var selected=shuffle(available).slice(0,count);
  selected.forEach(function(q){used[pool.indexOf(q)]=true;});
  return {items:selected,used:used};
 }
-function beginRegular(){
+async function getGroqQuestions(category,type,count){
+ var key=category+'|'+type,recent=state.groqRecent[key]||[];
+ var response=await fetch('/api/quiz/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:category,difficulty:type,recent:recent})});
+ if(!response.ok)throw new Error('Groq unavailable');
+ var data=await response.json();
+ if(!Array.isArray(data.questions)||data.questions.length!==count)throw new Error('Invalid Groq response');
+ data.questions.forEach(function(q){
+  if(!q||typeof q.q!=='string'||!Array.isArray(q.a)||q.a.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||typeof q.why!=='string')throw new Error('Invalid question');
+ });
+ state.groqRecent[key]=recent.concat(data.questions.map(function(q){return q.q})).slice(-30);
+ return data.questions;
+}
+async function prepareRound(category,type,count,builtInCount,used){
+ var fallback=pickBuiltIn(category,type,count,used);
+ var built=pickBuiltIn(category,type,builtInCount,used);
+ try{
+  var generated=await getGroqQuestions(category,type,count-builtInCount);
+  return {items:shuffle(built.items.concat(generated)),used:built.used,generated:true};
+ }catch(error){
+  console.warn('Using built-in quiz questions:',error);
+  return {items:fallback.items,used:fallback.used,generated:false};
+ }
+}
+async function beginRegular(){
  state.phase='regular';state.regularIndex=0;
- var p=pickSet(state.category,'regular',7,state.regularUsed);state.regularSet=p.items;state.regularUsed=p.used;
+ $('quiz-kicker').textContent='PREPARING QUESTIONS…';
+ $('quiz-question').textContent='Getting your questions ready…';
+ $('quiz-options').innerHTML='';
+ $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
+ var p=await prepareRound(state.category,'regular',7,3,state.regularUsed);
+ if(!state)return;
+ state.regularSet=p.items;state.regularUsed=p.used;
+ state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
 }
-function beginBig(){
+async function beginBig(){
  state.phase='big';state.bigIndex=0;state.bigStartScore=state.score;
- var p=pickSet(state.bigCategory,'big',5,state.bigUsed);state.bigSet=p.items;state.bigUsed=p.used;
+ $('quiz-kicker').textContent='PREPARING BIG QUIZ…';
+ $('quiz-question').textContent='Getting your harder questions ready…';
+ $('quiz-options').innerHTML='';
+ $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
+ var p=await prepareRound(state.bigCategory,'big',5,2,state.bigUsed);
+ if(!state)return;
+ state.bigSet=p.items;state.bigUsed=p.used;
+ state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
 }
 function ask(){
@@ -375,6 +412,7 @@ function ask(){
  var choices=shuffle(q.a.map(function(v,i){return {text:v,correct:i===q.correct};}));
  var total=isBig?5:7,number=index+1;
  $('quiz-kicker').textContent=isBig?'BIG QUIZ · '+state.bigCategory.toUpperCase()+' · 2 POINTS EACH':'REGULAR QUIZ · '+state.category.toUpperCase()+' · 1 POINT EACH';
+ $('quiz-kicker').textContent+=' · '+(state.questionSource||'');
  $('quiz-progress-label').textContent='Round '+state.round+' · '+(isBig?'Big Quiz':'Regular Quiz')+' · Question '+number+' of '+total;
  $('quiz-progress').max=total;$('quiz-progress').value=number;
  $('quiz-question').textContent=q.q;
