@@ -102,6 +102,23 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .quiz-category-grid{gap:7px}
 .quiz-category-choice span,.quiz-category{font-size:13px;padding:8px}
 .quiz-section{margin-top:34px;padding:0 0 20px}
+
+.game-modal{width:min(900px,calc(100% - 28px));max-width:none;max-height:min(90dvh,900px);padding:0;border:1px solid #4779a8;border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:0 28px 100px #0009;overflow:auto}
+.game-modal::backdrop{background:rgba(3,12,24,.78);backdrop-filter:blur(8px)}
+.modal-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 22px;background:linear-gradient(110deg,#12345c,#1d6fd6 70%,#2789bd);color:white}
+.modal-top h2{margin:3px 0 0;font:600 clamp(18px,3vw,24px) var(--display)}
+.modal-kicker{font-size:10px;letter-spacing:.15em;font-weight:800;color:#c9e2ff}
+.modal-close{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #ffffff65;border-radius:50%;background:#ffffff1c;color:white;font-size:22px;cursor:pointer;transition:transform .18s ease,background .18s ease}
+.modal-close:hover{background:#ffffff35;transform:rotate(90deg)}
+.game-modal .quiz-section{margin:0;padding:24px clamp(18px,4vw,38px) 34px}
+.game-modal .quiz-section>h2{display:none}
+.game-modal .quiz-shell{border:0;padding:0}
+.game-modal .quiz-screen{max-width:100%}
+.game-modal[open]{animation:modal-in .22s ease-out}
+@keyframes modal-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:560px){.game-modal{width:calc(100% - 12px);max-height:94dvh;border-radius:16px}.modal-top{padding:13px 15px}.game-modal .quiz-section{padding:18px 15px 26px}}
+@media(prefers-reduced-motion:reduce){.game-modal[open]{animation:none}.modal-close:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -114,7 +131,7 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
   <div class="hero-tags"><span>✨ Just for fun</span><span>🧠 Keep learning</span><span>🏆 Beat your best</span></div>
 </section>
 <p class="section-label">Choose your challenge</p>
-<a class="game" href="/games.html#quiz">
+<a class="game" id="open-quiz" href="#play-quiz">
   <div class="game-copy"><span class="game-icon" aria-hidden="true">🧠</span><div><h2>AreaSkyPlans Quiz</h2><p>10 categories, quick-fire questions, and a tougher Big Quiz round.</p></div></div>
   <span class="play">Play now →</span>
 </a>
@@ -123,7 +140,7 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
   <div class="fun-tip"><b>🔥 Big Quiz</b>Five harder questions worth double points.</div>
   <div class="fun-tip"><b>🏅 Personal best</b>Keep playing and try to beat your score.</div>
 </div>
-<section class="block quiz-section" id="quiz" aria-labelledby="quiz-heading">
+<dialog class="game-modal" id="quiz-modal" aria-labelledby="quiz-modal-title"><div class="modal-top"><div><span class="modal-kicker">🎮 GAME TIME</span><h2 id="quiz-modal-title">AreaSkyPlans Quiz</h2></div><button class="modal-close" id="close-quiz" type="button" aria-label="Close quiz">✕</button></div><section class="block quiz-section" id="quiz" aria-labelledby="quiz-heading">
   <h2 id="quiz-heading">AreaSkyPlans Quiz</h2>
   <div class="quiz-shell">
     <section data-screen="welcome" class="quiz-screen">
@@ -163,9 +180,21 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
       <button type="button" class="quiz-primary" id="quiz-new">Start a new game</button>
     </section>
   </div>
-</section>
+</section></dialog>
 <a class="back" href="./">← Back to weather</a>
 </main>
 <script src="quiz.js" defer></script>
+<script>
+(function(){
+ const modal=document.getElementById('quiz-modal');
+ const launch=document.getElementById('open-quiz');
+ const close=document.getElementById('close-quiz');
+ if(!modal||!launch||!close)return;
+ launch.addEventListener('click',function(event){event.preventDefault();if(!modal.open)modal.showModal();});
+ close.addEventListener('click',function(){modal.close();});
+ modal.addEventListener('click',function(event){if(event.target===modal)modal.close();});
+ modal.addEventListener('close',function(){launch.focus();});
+})();
+</script>
 </body>
 </html>
