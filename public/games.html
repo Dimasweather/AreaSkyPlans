@@ -103,6 +103,8 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .quiz-category-choice span,.quiz-category{font-size:13px;padding:8px}
 .quiz-section{margin-top:34px;padding:0 0 20px}
 
+.game-modal:not([open]){display:none!important}
+.game-modal[open]{display:block}
 .game-modal{width:min(900px,calc(100% - 28px));max-width:none;max-height:min(90dvh,900px);padding:0;border:1px solid #4779a8;border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:0 28px 100px #0009;overflow:auto}
 .game-modal::backdrop{background:rgba(3,12,24,.78);backdrop-filter:blur(8px)}
 .modal-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 22px;background:linear-gradient(110deg,#12345c,#1d6fd6 70%,#2789bd);color:white}
