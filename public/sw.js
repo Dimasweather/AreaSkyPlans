@@ -1,5 +1,5 @@
 // Keeps the page opening when the phone is offline. Weather data is always tried live first.
-const CACHE = 'areaskyplans-v9';
+const CACHE = 'areaskyplans-v10';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'quiz.js', 'games.html'];
 
 self.addEventListener('install', (e) => {
