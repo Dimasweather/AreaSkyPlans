@@ -24,6 +24,67 @@ h1{font:600 clamp(30px,6vw,44px)/1.15 var(--display);letter-spacing:-.04em;margi
 .play{flex:none;border-radius:999px;padding:11px 18px;background:var(--accent);color:white;font-weight:700}
 .back{display:inline-block;margin-top:28px;color:var(--muted);text-decoration:none}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+
+:root{--ink2:var(--muted);--info-bg:rgba(29,111,214,.12);--info-ink:var(--ink)}
+.quiz-nav{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid rgba(255,255,255,.48);border-radius:999px;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.quiz-nav:hover{background:rgba(255,255,255,.14)}
+.quiz-section{padding-bottom:10px}
+.quiz-shell{border-top:1px solid var(--line);padding-top:18px}
+.quiz-screen{max-width:720px}
+.quiz-screen h3{font:600 clamp(21px,4vw,27px)/1.2 var(--display);letter-spacing:-.035em;margin:4px 0 10px}
+.quiz-eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;color:var(--accent);text-transform:uppercase;margin:0 0 7px}
+.quiz-big-eyebrow{color:#9a6a16}
+.quiz-intro{color:var(--ink2);max-width:54ch;margin:0 0 16px}
+.quiz-best-line{font-size:14px;color:var(--ink2);margin:12px 0 16px}
+.quiz-best-line strong{color:var(--ink);font:600 18px var(--display);margin-left:5px}
+.quiz-fieldset{border:0;padding:0;margin:16px 0}
+.quiz-fieldset legend{font-weight:650;margin-bottom:9px}
+.quiz-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.quiz-category-choice{position:relative}
+.quiz-category-choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.quiz-category-choice span,.quiz-category{display:flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:transparent;font:600 14px var(--body);text-align:left;cursor:pointer}
+.quiz-category-choice input:checked+span,.quiz-category[aria-pressed=true]{border-color:var(--accent);background:var(--info-bg);color:var(--info-ink)}
+.quiz-category-choice input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.quiz-category:hover,.quiz-category-choice span:hover{border-color:var(--accent)}
+.quiz-primary{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:0 20px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:650 15px var(--body);cursor:pointer}
+.quiz-primary:hover{filter:brightness(.94)}
+.quiz-text-button{display:inline-flex;justify-content:center;align-items:center;min-height:42px;padding:0 12px;border:0;background:transparent;color:var(--ink2);font:600 14px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.quiz-play-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.quiz-progress-label{font-size:13px;color:var(--ink2)}
+.quiz-live-stats{display:flex;gap:12px;flex-wrap:wrap;white-space:nowrap;font-size:13px;color:var(--ink2)}
+.quiz-live-stats b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.quiz-progress{display:block;width:100%;height:6px;margin:14px 0 22px;border:0;border-radius:6px;overflow:hidden;accent-color:var(--accent)}
+.quiz-progress::-webkit-progress-bar{background:var(--line);border-radius:6px}
+.quiz-progress::-webkit-progress-value{background:var(--accent);border-radius:6px}
+.quiz-question{font:600 clamp(20px,4vw,26px)/1.3 var(--display);letter-spacing:-.025em;margin:0 0 18px}
+.quiz-options{display:grid;gap:9px}
+.quiz-answer{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:500 15px/1.35 var(--body);text-align:left;cursor:pointer}
+.quiz-answer:hover:not(:disabled){border-color:var(--accent);background:var(--info-bg)}
+.quiz-answer:disabled{cursor:default;opacity:1}
+.quiz-letter{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:6px;background:var(--line);color:var(--ink);font-size:12px;font-weight:700}
+.quiz-answer.is-correct{border-color:#2b9b61;background:rgba(43,155,97,.1)}
+.quiz-answer.is-correct .quiz-letter{background:#2b9b61;color:#fff}
+.quiz-answer.is-wrong{border-color:#c64b42;background:rgba(198,75,66,.09)}
+.quiz-answer.is-wrong .quiz-letter{background:#c64b42;color:#fff}
+.quiz-feedback{margin-top:14px;padding:13px 15px;border-left:3px solid var(--accent);background:var(--info-bg);color:var(--info-ink);font-size:14px}
+.quiz-feedback.correct{border-color:#2b9b61;background:rgba(43,155,97,.1);color:var(--ink)}
+.quiz-feedback.incorrect{border-color:#c64b42;background:rgba(198,75,66,.09);color:var(--ink)}
+.quiz-feedback strong{display:block;font-weight:750;margin-bottom:3px}
+.quiz-feedback p+p{margin-top:5px}
+.quiz-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.quiz-result-score{display:flex;align-items:baseline;gap:10px;margin:22px 0 16px}
+.quiz-result-score strong{font:600 48px/1 var(--display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.quiz-result-score span{color:var(--ink2);font-size:14px}
+.quiz-result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0;padding:12px 0;gap:8px}
+.quiz-result-grid div{display:grid;gap:2px}
+.quiz-result-grid b{font:600 20px var(--display);font-variant-numeric:tabular-nums}
+.quiz-result-grid span{font-size:12px;color:var(--ink2)}
+.quiz-play-top{display:block}
+.quiz-live-stats{margin-top:8px}
+.quiz-result-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+.quiz-category-grid{gap:7px}
+.quiz-category-choice span,.quiz-category{font-size:13px;padding:8px}
+.quiz-section{margin-top:34px;padding:0 0 20px}
 </style>
 </head>
 <body>
@@ -32,11 +93,53 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 <p class="eyebrow">Play · Learn · Explore</p>
 <h1>Games</h1>
 <p class="intro">Take a break and challenge yourself. Choose a game below.</p>
-<a class="game" href="./#quiz">
+<a class="game" href="#quiz">
   <div><h2>AreaSkyPlans Quiz</h2><p>Test your knowledge across 10 categories, then take on the Big Quiz.</p></div>
   <span class="play">Play now →</span>
 </a>
+<section class="block quiz-section" id="quiz" aria-labelledby="quiz-heading">
+  <h2 id="quiz-heading">AreaSkyPlans Quiz</h2>
+  <div class="quiz-shell">
+    <section data-screen="welcome" class="quiz-screen">
+      <p class="quiz-eyebrow">A little challenge for curious minds</p>
+      <h3>Pick a subject. See what you know.</h3>
+      <p class="quiz-intro">Seven quick questions, then a five-question Big Quiz. Keep going for as many rounds as you like.</p>
+      <div class="quiz-best-line">Personal best <strong id="welcome-best">0</strong> points</div>
+      <fieldset class="quiz-fieldset"><legend>Choose your first category</legend><div class="quiz-category-grid" id="category-grid"></div></fieldset>
+      <button type="button" class="quiz-primary" id="quiz-start">Start quiz</button>
+    </section>
+    <section data-screen="play" class="quiz-screen" hidden>
+      <div class="quiz-play-top"><div><p class="quiz-eyebrow" id="quiz-kicker">REGULAR QUIZ</p><p class="quiz-progress-label" id="quiz-progress-label"></p></div><div class="quiz-live-stats"><span>Score <b id="quiz-score">0</b></span><span>Answered <b id="quiz-answered">0</b></span><span>Right <b id="quiz-correct">0</b></span><span>Missed <b id="quiz-incorrect">0</b></span></div></div>
+      <progress id="quiz-progress" class="quiz-progress" max="7" value="0" aria-label="Question progress"></progress>
+      <h3 class="quiz-question" id="quiz-question"></h3>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback" role="status" aria-live="polite" hidden><strong id="quiz-feedback-title"></strong><p id="quiz-feedback-answer"></p><p id="quiz-feedback-why"></p></div>
+      <div class="quiz-actions"><button type="button" class="quiz-primary" id="quiz-next" hidden>Next question</button><button type="button" class="quiz-text-button" id="quiz-stop">Stop playing</button></div>
+    </section>
+    <section data-screen="big-pick" class="quiz-screen" hidden>
+      <p class="quiz-eyebrow quiz-big-eyebrow">THE BIG QUIZ</p><h3>Ready for a tougher round?</h3>
+      <p class="quiz-intro" id="big-category-label">Choose a category for five harder questions. Each correct answer is worth 2 points.</p>
+      <div class="quiz-category-grid" id="big-category-grid"></div>
+      <button type="button" class="quiz-text-button" id="quiz-back">Stop playing</button>
+    </section>
+    <section data-screen="round-results" class="quiz-screen" hidden>
+      <p class="quiz-eyebrow quiz-big-eyebrow">BIG QUIZ COMPLETE</p><h3 id="result-round">Round complete</h3>
+      <p class="quiz-intro">Big Quiz category: <strong id="result-big-category"></strong></p><p class="quiz-best-line">This Big Quiz: <strong id="result-big-points">0 / 10 points</strong></p>
+      <div class="quiz-result-score"><strong id="result-score">0</strong><span>total points</span></div>
+      <div class="quiz-result-grid"><div><b id="result-answered">0</b><span>Answered</span></div><div><b id="result-correct">0</b><span>Correct</span></div><div><b id="result-incorrect">0</b><span>Incorrect</span></div><div><b id="result-best">0</b><span>Personal best</span></div></div>
+      <div class="quiz-actions"><button type="button" class="quiz-primary" id="quiz-continue">Next round</button><button type="button" class="quiz-text-button" id="quiz-stop-results">Finish game</button></div>
+    </section>
+    <section data-screen="final-results" class="quiz-screen" hidden>
+      <p class="quiz-eyebrow">GAME COMPLETE</p><h3>Nice work. Thanks for playing.</h3>
+      <div class="quiz-result-score"><strong id="final-score">0</strong><span>total points</span></div>
+      <div class="quiz-result-grid"><div><b id="final-answered">0</b><span>Answered</span></div><div><b id="final-correct">0</b><span>Correct</span></div><div><b id="final-incorrect">0</b><span>Incorrect</span></div><div><b id="final-rounds">0</b><span>Rounds played</span></div></div>
+      <p class="quiz-best-line">Personal best <strong id="final-best">0</strong> points</p>
+      <button type="button" class="quiz-primary" id="quiz-new">Start a new game</button>
+    </section>
+  </div>
+</section>
 <a class="back" href="./">← Back to weather</a>
 </main>
+<script src="quiz.js" defer></script>
 </body>
 </html>
