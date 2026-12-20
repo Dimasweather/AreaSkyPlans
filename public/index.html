@@ -420,7 +420,8 @@ function groupDays(periods){
 function render(){
   var st=S.station,fc=S.fc,now=new Date();
   var latest=st&&st.latest?st.latest:null;
-  var age=latest?now.getTime()-latest.ts:null;\n  var fresh=latest&&(S.mode==='sample'||age<=FRESH_MS);
+  var age=latest?now.getTime()-latest.ts:null;
+  var fresh=latest&&(S.mode==='sample'||age<=FRESH_MS);
   var hourly=fc&&fc.hourly&&fc.hourly[0]?fc.hourly[0]:null;
   var today=dateKey(now),sun=sunTimes(today);
   document.body.setAttribute('data-sky',skyPhase(now,sun));
@@ -429,7 +430,8 @@ function render(){
   var chip=$('chip'),ct=$('chip-text'),src=$('src');
   if(S.mode==='sample'){chip.dataset.state='sample';ct.textContent='Sample data';}
   else if(fresh){chip.dataset.state='live';ct.textContent='Live · '+ago(latest.ts);}
-  else if(latest&&age>OFFLINE_MS){chip.dataset.state='offline';ct.textContent='Station offline · '+ago(latest.ts);}\n  else{chip.dataset.state='forecast';ct.textContent='Forecast';}
+  else if(latest&&age>OFFLINE_MS){chip.dataset.state='offline';ct.textContent='Station offline · '+ago(latest.ts);}
+  else{chip.dataset.state='forecast';ct.textContent='Forecast';}
 
   /* temperature */
   var temp=null;
