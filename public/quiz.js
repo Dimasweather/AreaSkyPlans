@@ -357,8 +357,8 @@ function pickBuiltIn(category,type,count,used){
  selected.forEach(function(q){used[pool.indexOf(q)]=true;});
  return {items:selected,used:used};
 }
-async function getGroqQuestions(category,type,count){
- var key=category+'|'+type,recent=state.groqRecent[key]||[];
+async function getGroqQuestions(category,type,count,gameState){
+ var key=category+'|'+type,recent=gameState.groqRecent[key]||[];
  var response=await fetch('/api/quiz/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:category,difficulty:type,recent:recent})});
  if(!response.ok)throw new Error('Groq unavailable');
  var data=await response.json();
@@ -366,14 +366,14 @@ async function getGroqQuestions(category,type,count){
  data.questions.forEach(function(q){
   if(!q||typeof q.q!=='string'||!Array.isArray(q.a)||q.a.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||typeof q.why!=='string')throw new Error('Invalid question');
  });
- state.groqRecent[key]=recent.concat(data.questions.map(function(q){return q.q})).slice(-30);
+ gameState.groqRecent[key]=recent.concat(data.questions.map(function(q){return q.q})).slice(-30);
  return data.questions;
 }
-async function prepareRound(category,type,count,builtInCount,used){
+async function prepareRound(category,type,count,builtInCount,used,gameState){
  var fallback=pickBuiltIn(category,type,count,Object.assign({},used));
  var built=pickBuiltIn(category,type,builtInCount,Object.assign({},used));
  try{
-  var generated=await getGroqQuestions(category,type,count-builtInCount);
+  var generated=await getGroqQuestions(category,type,count-builtInCount,gameState);
   return {items:shuffle(built.items.concat(generated)),used:built.used,generated:true};
  }catch(error){
   console.warn('Using built-in quiz questions:',error);
@@ -381,29 +381,29 @@ async function prepareRound(category,type,count,builtInCount,used){
  }
 }
 async function beginRegular(){
- var run=generation;
+ var run=generation,game=state;
  state.phase='regular';state.regularIndex=0;
  $('quiz-kicker').textContent='PREPARING QUESTIONS…';
  $('quiz-question').textContent='Getting your questions ready…';
  $('quiz-options').innerHTML='';
- $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
- var p=await prepareRound(state.category,'regular',7,3,state.regularUsed);
- if(!state||state.cancelled||run!==generation)return;
- state.regularSet=p.items;state.regularUsed=p.used;
- state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
+ $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;$('quiz-stop').hidden=false;show('play');
+ var p=await prepareRound(game.category,'regular',7,3,game.regularUsed,game);
+ if(!state||state!==game||game.cancelled||run!==generation)return;
+ game.regularSet=p.items;game.regularUsed=p.used;
+ game.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
 }
 async function beginBig(){
- var run=generation;
+ var run=generation,game=state;
  state.phase='big';state.bigIndex=0;state.bigStartScore=state.score;
  $('quiz-kicker').textContent='PREPARING BIG QUIZ…';
  $('quiz-question').textContent='Getting your harder questions ready…';
  $('quiz-options').innerHTML='';
- $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
- var p=await prepareRound(state.bigCategory,'big',5,2,state.bigUsed);
- if(!state||state.cancelled||run!==generation)return;
- state.bigSet=p.items;state.bigUsed=p.used;
- state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
+ $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;$('quiz-stop').hidden=false;show('play');
+ var p=await prepareRound(game.bigCategory,'big',5,2,game.bigUsed,game);
+ if(!state||state!==game||game.cancelled||run!==generation)return;
+ game.bigSet=p.items;game.bigUsed=p.used;
+ game.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
 }
 function ask(){
