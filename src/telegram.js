@@ -28,8 +28,13 @@ export async function sendToAll(env, text) {
   for (const id of subs) {
     try {
       const r = await tg(env, 'sendMessage', { chat_id: id, text });
-      if (r.ok) ok++;
-      else if (r.status === 403) gone.push(id); // they blocked the bot
+      // Telegram often returns HTTP 200 even when the API call failed.
+      const result = await r.json().catch(() => null);
+      if (r.ok && result?.ok === true) ok++;
+      else if (result?.error_code === 403 ||
+               (result?.error_code === 400 && /chat not found|user is deactivated|bot was blocked/i.test(result.description || ''))) {
+        gone.push(id);
+      }
     } catch (e) { /* try the next one */ }
   }
   if (gone.length) await env.WX.put('subs', JSON.stringify(subs.filter((s) => !gone.includes(s))));
