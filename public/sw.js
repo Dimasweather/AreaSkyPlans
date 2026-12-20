@@ -1,5 +1,5 @@
 // Keeps the page opening when the phone is offline. Weather data is always tried live first.
-const CACHE = 'areaskyplans-v10';
+const CACHE = 'areaskyplans-v11';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'quiz.js', 'games.html'];
 
 self.addEventListener('install', (e) => {
@@ -25,6 +25,6 @@ self.addEventListener('fetch', (e) => {
         if (res.status === 200) caches.open(CACHE).then((c) => c.put(req, copy));
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || (isApi ? new Response('{}', { status: 503 }) : caches.match('index.html'))))
+      .catch(() => caches.match(req).then((hit) => hit || (isApi ? new Response('{}', { status: 503 }) : (req.mode === 'navigate' && url.pathname.endsWith('/games.html') ? caches.match('games.html') : caches.match('index.html')))))
   );
 });
