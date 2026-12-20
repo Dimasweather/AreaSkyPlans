@@ -1,4 +1,4 @@
-# Dima's Sky
+# AreaSkyPlans
 
 A phone-app-style weather page for Apex, NC. It runs on one Cloudflare Worker. The Worker serves the page, takes readings from the Ecowitt gateway and fetches the forecast from weather.gov.
 
