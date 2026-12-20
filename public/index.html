@@ -75,7 +75,7 @@ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
 </style>
 <header class="top">
 <div class="brand">AreaSkyPlans</div>
-<div class="top-r"><a class="quiz-nav" href="#quiz">Play quiz</a><div class="chip" id="chip" data-state="loading" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="chip-text">Loading</span></div>
+<div class="top-r"><div class="chip" id="chip" data-state="loading" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="chip-text">Loading</span></div>
 <button type="button" class="unit" id="unit" aria-label="Temperature unit: switch between Fahrenheit and Celsius"></button></div>
 </header>
 <div class="alerts" id="alerts" hidden></div>
@@ -154,50 +154,8 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 </section>
 
 
-<section class="block quiz-section" id="quiz" aria-labelledby="quiz-heading">
-  <h2 id="quiz-heading">AreaSkyPlans Quiz</h2>
-  <div class="quiz-shell">
-    <section data-screen="welcome" class="quiz-screen">
-      <p class="quiz-eyebrow">A little challenge for curious minds</p>
-      <h3>Pick a subject. See what you know.</h3>
-      <p class="quiz-intro">Seven quick questions, then a five-question Big Quiz. Keep going for as many rounds as you like.</p>
-      <div class="quiz-best-line">Personal best <strong id="welcome-best">0</strong> points</div>
-      <fieldset class="quiz-fieldset"><legend>Choose your first category</legend><div class="quiz-category-grid" id="category-grid"></div></fieldset>
-      <button type="button" class="quiz-primary" id="quiz-start">Start quiz</button>
-    </section>
-    <section data-screen="play" class="quiz-screen" hidden>
-      <div class="quiz-play-top"><div><p class="quiz-eyebrow" id="quiz-kicker">REGULAR QUIZ</p><p class="quiz-progress-label" id="quiz-progress-label"></p></div><div class="quiz-live-stats"><span>Score <b id="quiz-score">0</b></span><span>Answered <b id="quiz-answered">0</b></span><span>Right <b id="quiz-correct">0</b></span><span>Missed <b id="quiz-incorrect">0</b></span></div></div>
-      <progress id="quiz-progress" class="quiz-progress" max="7" value="0" aria-label="Question progress"></progress>
-      <h3 class="quiz-question" id="quiz-question"></h3>
-      <div class="quiz-options" id="quiz-options"></div>
-      <div class="quiz-feedback" id="quiz-feedback" role="status" aria-live="polite" hidden><strong id="quiz-feedback-title"></strong><p id="quiz-feedback-answer"></p><p id="quiz-feedback-why"></p></div>
-      <div class="quiz-actions"><button type="button" class="quiz-primary" id="quiz-next" hidden>Next question</button><button type="button" class="quiz-text-button" id="quiz-stop">Stop playing</button></div>
-    </section>
-    <section data-screen="big-pick" class="quiz-screen" hidden>
-      <p class="quiz-eyebrow quiz-big-eyebrow">THE BIG QUIZ</p><h3>Ready for a tougher round?</h3>
-      <p class="quiz-intro" id="big-category-label">Choose a category for five harder questions. Each correct answer is worth 2 points.</p>
-      <div class="quiz-category-grid" id="big-category-grid"></div>
-      <button type="button" class="quiz-text-button" id="quiz-back">Stop playing</button>
-    </section>
-    <section data-screen="round-results" class="quiz-screen" hidden>
-      <p class="quiz-eyebrow quiz-big-eyebrow">BIG QUIZ COMPLETE</p><h3 id="result-round">Round complete</h3>
-      <p class="quiz-intro">Big Quiz category: <strong id="result-big-category"></strong></p><p class="quiz-best-line">This Big Quiz: <strong id="result-big-points">0 / 10 points</strong></p>
-      <div class="quiz-result-score"><strong id="result-score">0</strong><span>total points</span></div>
-      <div class="quiz-result-grid"><div><b id="result-answered">0</b><span>Answered</span></div><div><b id="result-correct">0</b><span>Correct</span></div><div><b id="result-incorrect">0</b><span>Incorrect</span></div><div><b id="result-best">0</b><span>Personal best</span></div></div>
-      <div class="quiz-actions"><button type="button" class="quiz-primary" id="quiz-continue">Next round</button><button type="button" class="quiz-text-button" id="quiz-stop-results">Finish game</button></div>
-    </section>
-    <section data-screen="final-results" class="quiz-screen" hidden>
-      <p class="quiz-eyebrow">GAME COMPLETE</p><h3>Nice work. Thanks for playing.</h3>
-      <div class="quiz-result-score"><strong id="final-score">0</strong><span>total points</span></div>
-      <div class="quiz-result-grid"><div><b id="final-answered">0</b><span>Answered</span></div><div><b id="final-correct">0</b><span>Correct</span></div><div><b id="final-incorrect">0</b><span>Incorrect</span></div><div><b id="final-rounds">0</b><span>Rounds played</span></div></div>
-      <p class="quiz-best-line">Personal best <strong id="final-best">0</strong> points</p>
-      <button type="button" class="quiz-primary" id="quiz-new">Start a new game</button>
-    </section>
-  </div>
-</section>
+
 <style>
-.quiz-nav{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid rgba(255,255,255,.48);border-radius:999px;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
-.quiz-nav:hover{background:rgba(255,255,255,.14)}
 .quiz-section{padding-bottom:10px}
 .quiz-shell{border-top:1px solid var(--line);padding-top:18px}
 .quiz-screen{max-width:720px}
@@ -689,6 +647,5 @@ var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeou
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 </script>
-<script src="quiz.js" defer></script>
 </body>
 </html>
