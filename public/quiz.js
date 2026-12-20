@@ -269,6 +269,79 @@ rows('History','regular',[
 ['Which wall divided Berlin during the Cold War?',['Berlin Wall','Hadrian’s Wall','Great Wall','Western Wall'],0,'The Berlin Wall separated East and West Berlin from 1961 until 1989.']
 ]);
 
+
+/* Additional advanced prompts provide two full Big Quiz rounds before reuse. */
+rows('Tech','big',[
+['Which HTTP status code conventionally means “Too Many Requests”?',['429','301','404','503'],0,'HTTP 429 indicates that the client has sent too many requests in a given period.'],
+['What is the role of a cryptographic hash function?',['Produce a fixed-length digest from input data','Encrypt data so it can be decrypted with a key','Compress video without loss','Assign IP addresses'],0,'A cryptographic hash maps input data to a fixed-size digest and is designed to resist collisions and preimages.'],
+['In Git, what does a merge conflict indicate?',['Changes cannot be combined automatically','The repository has no commits','A remote server is offline','A branch has been deleted'],0,'A merge conflict occurs when Git cannot determine how to reconcile overlapping changes.'],
+['What is the primary purpose of a Content Delivery Network?',['Serve content from geographically distributed edge locations','Replace all application databases','Create user passwords','Compile source code'],0,'A CDN caches and serves content closer to users to reduce latency and origin load.'],
+['What does idempotent mean for an API operation?',['Repeating it has the same intended effect as doing it once','It always returns a different response','It requires administrator access','It cannot be retried'],0,'An idempotent operation can be repeated without changing the intended result beyond the first application.']
+]);
+rows('Nature','big',[
+['What is an ecotone?',['A transition zone between ecological communities','A species found only on islands','A nutrient cycle in deep ocean water','A dormant seed'],0,'An ecotone is a boundary or transition area between adjacent ecosystems or communities.'],
+['Which process converts atmospheric nitrogen into biologically usable compounds?',['Nitrogen fixation','Denitrification','Evaporation','Photolysis'],0,'Nitrogen-fixing microbes convert N₂ into ammonia or related compounds.'],
+['What is the term for a species with a disproportionately large effect on its ecosystem?',['Keystone species','Pioneer species','Indicator species','Invasive species'],0,'A keystone species has an ecological impact much larger than its abundance might suggest.'],
+['What does “albedo” measure?',['The fraction of incoming radiation reflected by a surface','The rate of soil erosion','The acidity of rainwater','The density of a population'],0,'Albedo is a measure of surface reflectivity.'],
+['Which succession begins on newly exposed surfaces without developed soil?',['Primary succession','Secondary succession','Seasonal succession','Trophic succession'],0,'Primary succession starts on surfaces such as bare rock where soil has not yet formed.']
+]);
+rows('Weather','big',[
+['What is the lifted condensation level (LCL)?',['The height at which a rising parcel becomes saturated','The top of the stratosphere','The altitude where wind reaches 100 knots','The base of the ozone layer'],0,'The LCL approximates cloud base for a lifted unsaturated air parcel.'],
+['Which parameter combines storm-relative helicity and CAPE in a commonly used supercell index?',['Significant Tornado Parameter','K-index','Lifted Index','Total Totals'],0,'The Significant Tornado Parameter combines ingredients including instability and low-level shear.'],
+['What does a negative lapse rate conventionally indicate in meteorology?',['Temperature decreases with height','Pressure increases with height','Wind speed is constant','Humidity is zero'],0,'A lapse rate describes how temperature changes with altitude; sign conventions can vary, so operational products specify their convention.'],
+['What is frontogenesis?',['The strengthening or formation of a horizontal temperature gradient','The dissipation of a thunderstorm','The formation of sea ice','The daily reversal of coastal winds'],0,'Frontogenesis is the process that strengthens a frontal temperature gradient.'],
+['What is a mesoscale convective system (MCS)?',['An organized complex of thunderstorms larger than an individual storm','A single fair-weather cumulus cloud','A tropical cyclone eye wall only','A local temperature sensor network'],0,'An MCS is an organized thunderstorm complex with mesoscale structure and duration.']
+]);
+rows('Filmmaking','big',[
+['What is the Kuleshov effect?',['Meaning created by juxtaposing a face with different images','A lens distortion at wide angles','A method for recording dialogue','A technique for synchronizing sound'],0,'The Kuleshov effect describes how editing context changes the perceived meaning of a shot.'],
+['What is the purpose of a production’s call sheet?',['Communicate the daily schedule and logistics to cast and crew','List the film’s awards','Record the final color grade','Track box-office revenue'],0,'A call sheet gives cast and crew the day’s locations, call times and essential production information.'],
+['What is an anamorphic lens designed to do?',['Squeeze a wide image onto a narrower recording area','Increase microphone range','Record at a higher frame rate','Stabilize handheld footage electronically'],0,'Anamorphic lenses optically squeeze a wide field of view for later desqueezing.'],
+['In editing, what is J-cut?',['Audio from the next scene begins before its picture appears','The next picture appears before its audio','A cut that removes all ambient sound','A transition shaped like the letter J'],0,'In a J-cut, the incoming scene’s audio leads the incoming picture.'],
+['What does a continuity supervisor primarily document?',['Details needed to maintain consistency across takes and scenes','The film’s distribution contracts','The camera sensor temperature','The actors’ audition scores'],0,'The continuity supervisor tracks visual and narrative details for consistent editing.']
+]);
+rows('Celebrities','big',[
+['Which actor directed and starred in the 1992 film A River Runs Through It?',['Robert Redford','Kevin Costner','Clint Eastwood','Mel Gibson'],0,'Robert Redford directed the film adaptation of Norman Maclean’s novella.'],
+['Which composer wrote the music for the original Star Wars trilogy?',['John Williams','Jerry Goldsmith','Ennio Morricone','Danny Elfman'],0,'John Williams composed the iconic scores for the original Star Wars trilogy.'],
+['Which actor won the Academy Award for Best Actor for The Pianist?',['Adrien Brody','Daniel Day-Lewis','Sean Penn','Nicolas Cage'],0,'Adrien Brody won the 2003 Best Actor Oscar for The Pianist.'],
+['Which singer-songwriter released the album Blue in 1971?',['Joni Mitchell','Carole King','Joan Baez','Patti Smith'],0,'Joni Mitchell released Blue in 1971, an influential singer-songwriter album.'],
+['Who portrayed Queen Elizabeth II in the first two seasons of The Crown?',['Claire Foy','Olivia Colman','Helen Mirren','Vanessa Kirby'],0,'Claire Foy played the young Queen Elizabeth II in seasons one and two.']
+]);
+rows('Space & Astronomy','big',[
+['What is the Roche limit?',['The distance within which tidal forces can disrupt a satellite','The maximum distance of a comet’s tail','The boundary of the heliosphere','The orbital period of a binary star'],0,'Inside the Roche limit, tidal forces can overcome a satellite’s self-gravity.'],
+['Which mission first landed humans on the Moon?',['Apollo 11','Apollo 8','Gemini 8','Apollo 13'],0,'Apollo 11 achieved the first crewed lunar landing in July 1969.'],
+['What is a transit method used to detect exoplanets?',['Measuring a star’s dimming as a planet passes in front','Measuring radio bursts from a planet','Photographing a planet’s surface directly','Measuring the planet’s magnetic field'],0,'A planet crossing its star blocks a small fraction of starlight, producing a measurable dip.'],
+['What is the cosmic microwave background?',['Relic radiation from the early universe','Radio emission from the Sun’s surface','Light reflected by interstellar dust','Radiation produced only by black holes'],0,'The CMB is cooled radiation released when the early universe became transparent.'],
+['Which point in an orbit is closest to the Sun?',['Perihelion','Aphelion','Perigee','Apogee'],0,'Perihelion is the point in an orbit nearest the Sun.']
+]);
+rows('Science','big',[
+['Which enzyme unwinds the DNA double helix during replication?',['Helicase','Ligase','Amylase','Lipase'],0,'Helicase separates the DNA strands by disrupting hydrogen bonds between bases.'],
+['What is the SI base unit of luminous intensity?',['Candela','Lumen','Lux','Watt'],0,'The candela is the SI base unit for luminous intensity.'],
+['Which quantum number describes the orientation of an orbital?',['Magnetic quantum number','Principal quantum number','Spin quantum number','Atomic number'],0,'The magnetic quantum number specifies an orbital’s orientation within a subshell.'],
+['What is the name of the boundary between Earth’s crust and mantle?',['Mohorovičić discontinuity','Gutenberg discontinuity','Lehmann discontinuity','Conrad discontinuity'],0,'The Moho is the seismic boundary separating the crust from the mantle.'],
+['Which particle mediates the electromagnetic force?',['Photon','Gluon','W boson','Higgs boson'],0,'The photon is the gauge boson associated with the electromagnetic interaction.']
+]);
+rows('Geography','big',[
+['Which African lake is the source region of the White Nile commonly associated with the river’s longest headstream?',['Lake Victoria','Lake Chad','Lake Tanganyika','Lake Malawi'],0,'The White Nile’s main headstream is commonly traced to the Lake Victoria basin.'],
+['Which country contains the autonomous region of Xinjiang?',['China','Mongolia','Kazakhstan','India'],0,'Xinjiang is an autonomous region in northwestern China.'],
+['The Atacama Desert is primarily located in which country?',['Chile','Peru','Argentina','Bolivia'],0,'The Atacama lies mainly in northern Chile along the Pacific coast.'],
+['Which European capital stands on the River Vltava?',['Prague','Vienna','Budapest','Warsaw'],0,'The Vltava River flows through Prague in the Czech Republic.'],
+['What is the name of the sea between the Arabian Peninsula and northeast Africa?',['Red Sea','Black Sea','Baltic Sea','Coral Sea'],0,'The Red Sea separates northeast Africa from the Arabian Peninsula.']
+]);
+rows('Sports','big',[
+['In Formula One, what does “pole position” mean?',['Starting first on the grid','Finishing first in the championship','Setting the fastest race lap','Winning a sprint race'],0,'Pole position is the first starting spot, usually earned through qualifying.'],
+['Which athletics event combines a long jump, shot put and javelin among its disciplines?',['Decathlon','Marathon','Steeplechase','Race walking'],0,'The decathlon includes long jump, shot put and javelin among ten events.'],
+['In rugby union, how many points is a try worth under current standard scoring?',['Five','Three','Two','Seven'],0,'A try is worth five points in rugby union.'],
+['Which chess title is awarded by FIDE above International Master?',['Grandmaster','Candidate Master','FIDE Master','National Master'],0,'Grandmaster is the highest standard over-the-board title awarded by FIDE.'],
+['In baseball statistics, what does WHIP measure?',['Walks plus hits per inning pitched','Wins in high-pressure innings','Home runs with runners in scoring position','Wild pitches per inning'],0,'WHIP measures walks and hits allowed per inning pitched.']
+]);
+rows('History','big',[
+['Which 19th-century agreement divided spheres of influence in Africa among European powers?',['Berlin Conference','Congress of Berlin of 1878','Treaty of Tordesillas','Treaty of Paris'],0,'The Berlin Conference of 1884–85 formalized rules for European colonial claims in Africa.'],
+['Who was the first emperor of a unified China?',['Qin Shi Huang','Liu Bang','Kublai Khan','Sun Yat-sen'],0,'Qin Shi Huang unified China in 221 BCE and founded the Qin dynasty.'],
+['Which 1526 battle established Mughal power in northern India?',['First Battle of Panipat','Battle of Plassey','Battle of Talikota','Battle of Haldighati'],0,'Babur defeated Ibrahim Lodi at the First Battle of Panipat in 1526.'],
+['What was the principal purpose of the Marshall Plan?',['Economic recovery of postwar Europe','Creation of the United Nations','Rebuilding the Berlin Wall','Establishing the European Union'],0,'The Marshall Plan provided U.S. aid to help rebuild European economies after World War II.'],
+['Which dynasty built much of the Great Wall’s best-known surviving fortifications?',['Ming dynasty','Han dynasty','Qing dynasty','Tang dynasty'],0,'Many of the best-preserved Great Wall sections date to the Ming dynasty.']
+]);
+
 var root=document.getElementById('quiz'),state=null;
 if(!root)return;
 var $=function(id){return root.querySelector('#'+id)};
