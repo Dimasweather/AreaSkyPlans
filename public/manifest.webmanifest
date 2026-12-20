@@ -1,6 +1,6 @@
 {
-  "name": "Dima's Sky",
-  "short_name": "Dima's Sky",
+  "name": "AreaSkyPlans",
+  "short_name": "AreaSkyPlans",
   "description": "Apex, NC weather from a home station",
   "start_url": "./",
   "scope": "./",

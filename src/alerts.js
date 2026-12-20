@@ -71,7 +71,7 @@ export async function runAlerts(env, now = new Date(), forecastFn = fetchForecas
     const day = dayPeriods(fc, today);
     const hi = day.find((p) => p.isDaytime), lo = (fc.periods || []).find((p) => !p.isDaytime);
     const pop = tomorrowPop(fc, now);
-    const lines = ['Good morning from Dima\'s Sky!'];
+    const lines = ['Good morning from AreaSkyPlans!'];
     if (cur) lines.push(`Now: ${cur.t}°F (${cur.src}).`);
     if (hi || lo) lines.push(`Today: ${hi ? 'high ' + hi.temperature + '°F' : ''}${hi && lo ? ', ' : ''}${lo ? 'low ' + lo.temperature + '°F' : ''}${hi ? '. ' + hi.shortForecast + '.' : ''}`);
     if (pop !== null) lines.push(`Tomorrow: ${pop}% chance of rain.`);

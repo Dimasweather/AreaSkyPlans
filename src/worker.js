@@ -1,4 +1,4 @@
-// Dima's Sky: one Cloudflare Worker that serves the web page (from /public) and the small API.
+// AreaSkyPlans: one Cloudflare Worker that serves the web page (from /public) and the small API.
 //   GET  /api/forecast        weather.gov forecast + alerts for Apex
 //   GET  /api/latest          newest station reading + 24 h history
 //   POST /api/ingest/<secret> the Ecowitt gateway uploads here

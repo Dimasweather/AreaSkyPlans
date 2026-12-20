@@ -4,7 +4,7 @@ const LAT = 35.7327;
 const LON = -78.8503;
 
 export async function fetchForecast(env) {
-  const ua = env.NWS_CONTACT ? `DimasSky (${env.NWS_CONTACT})` : 'DimasSky weather site';
+  const ua = env.NWS_CONTACT ? `AreaSkyPlans (${env.NWS_CONTACT})` : 'AreaSkyPlans weather site';
   const headers = { 'User-Agent': ua, Accept: 'application/geo+json' };
   const get = async (url) => {
     const r = await fetch(url, { headers, cf: { cacheTtl: 300, cacheEverything: true } });
