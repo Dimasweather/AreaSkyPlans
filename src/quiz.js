@@ -13,8 +13,45 @@ export async function handleQuizGenerate(request, env) {
   if (request.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
   if (!env.GROQ_API_KEY) return reply({ error: 'Groq is not configured. Add GROQ_API_KEY as a Worker secret.' }, 503);
 
+  // The endpoint is intended for the same-origin Games page, not third-party sites.
+  const origin = request.headers.get('Origin');
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) return reply({ error: 'Cross-origin requests are not allowed.' }, 403);
+    } catch { return reply({ error: 'Invalid request origin.' }, 403); }
+  }
+
+  // Best-effort per-IP quotas backed by the existing Worker KV binding.
+  // Hash the address so raw client IPs are never stored in KV.
+  const clientIp = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || '';
+  if (!clientIp) return reply({ error: 'Could not verify request source.' }, 400);
+  if (!env.WX) return reply({ error: 'Quiz generation is temporarily unavailable.' }, 503);
+  const ipDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clientIp));
+  const ipKey = [...new Uint8Array(ipDigest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  const now = Date.now();
+  const windowKey = 'quiz-rate:10m:' + ipKey + ':' + Math.floor(now / 600000);
+  const dayKey = 'quiz-rate:day:' + ipKey + ':' + Math.floor(now / 86400000);
+  const [windowCount, dayCount] = await Promise.all([env.WX.get(windowKey), env.WX.get(dayKey)]);
+  const shortCount = Number(windowCount || 0);
+  const dailyCount = Number(dayCount || 0);
+  if (shortCount >= 5 || dailyCount >= 30) {
+    const retryAfter = shortCount >= 5 ? 600 - Math.floor((now % 600000) / 1000) : 86400 - Math.floor((now % 86400000) / 1000);
+    return new Response(JSON.stringify({ error: 'Quiz generation limit reached. Please try again later.' }), {
+      status: 429,
+      headers: { ...headers, 'Retry-After': String(Math.max(1, retryAfter)) },
+    });
+  }
+  await Promise.all([
+    env.WX.put(windowKey, String(shortCount + 1), { expirationTtl: 1200 }),
+    env.WX.put(dayKey, String(dailyCount + 1), { expirationTtl: 172800 }),
+  ]);
+
   let input;
-  try { input = await request.json(); } catch { return reply({ error: 'Invalid JSON request' }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 12000) return reply({ error: 'Request is too large' }, 413);
+    input = JSON.parse(raw);
+  } catch { return reply({ error: 'Invalid JSON request' }, 400); }
   if (!input || typeof input !== 'object' || Array.isArray(input)) return reply({ error: 'Invalid request body' }, 400);
   const category = String(input.category || '');
   const difficulty = String(input.difficulty || '');
@@ -38,7 +75,7 @@ export async function handleQuizGenerate(request, env) {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.GROQ_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
         temperature: 0.85,
         max_tokens: 1800,
         response_format: { type: 'json_object' },
