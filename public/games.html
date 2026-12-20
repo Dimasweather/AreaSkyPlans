@@ -10,12 +10,29 @@
 <style>
 @font-face{font-family:Unbounded;src:url(fonts/unbounded.woff2) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
-:root{color-scheme:light;--bg:#edf1ee;--ink:#14201b;--muted:#4b5d54;--line:#c4d1ca;--accent:#1d6fd6;--display:Unbounded,system-ui,sans-serif;--body:Figtree,system-ui,sans-serif}
+:root{color-scheme:light;--bg:#edf1ee;--ink:#14201b;--muted:#4b5d54;--line:#c4d1ca;--accent:#1d6fd6;--display:Unbounded,system-ui,sans-serif;--body:Figtree,system-ui,sans-serif;--panel:#fff;--soft:#e5eefb}
+@media(prefers-color-scheme:dark){:root{--panel:#121e18;--soft:#172c45}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1511;--ink:#e6efe9;--muted:#9db1a6;--line:#25362d;--accent:#6aa7f2}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
-header{background:linear-gradient(180deg,#163a66,#2c6496);color:white;padding:28px max(22px,calc((100vw - 900px)/2));}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#12345c 0%,#1d6fd6 58%,#42a0c9 100%);color:white;padding:25px max(22px,calc((100vw - 900px)/2));}
+header:after{content:"✦  ✧  ✦";position:absolute;right:max(24px,calc((100vw - 900px)/2));top:10px;font-size:42px;letter-spacing:15px;color:#ffffff35;transform:rotate(-12deg);pointer-events:none}
 .brand{font:600 20px var(--display);text-decoration:none;color:white}
 main{max-width:900px;margin:0 auto;padding:38px 22px 70px}
+.hero{position:relative;overflow:hidden;padding:30px clamp(20px,4vw,38px);margin-bottom:28px;border:1px solid #397fc0;border-radius:20px;background:radial-gradient(circle at 90% 15%,#ffffff25 0 2px,transparent 3px),linear-gradient(125deg,#102f54,#1d6fd6 70%,#2789bd);color:#fff;box-shadow:0 18px 40px #123b631f}
+.hero:after{content:"🎮";position:absolute;right:clamp(12px,5vw,55px);top:22px;font-size:clamp(54px,9vw,88px);opacity:.92;transform:rotate(10deg);filter:drop-shadow(0 8px 10px #09294c55)}
+.hero .eyebrow{color:#c9e2ff}.hero h1{max-width:600px;margin:10px 0;font-size:clamp(30px,6vw,46px)}.hero p{max-width:52ch;color:#e0efff;margin:0}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.hero-tags span{border:1px solid #ffffff55;background:#ffffff18;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+.section-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:0 0 10px}
+.game{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:23px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-decoration:none;color:inherit;box-shadow:0 8px 24px #102c2410;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.game:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 14px 30px #102c2420}
+.game h2{font:600 21px var(--display);margin:0 0 6px}.game p{color:var(--muted);margin:0}.game-icon{display:grid;place-items:center;flex:none;width:58px;height:58px;margin-right:4px;border-radius:16px;background:var(--soft);font-size:30px}
+.game-copy{display:flex;align-items:center;gap:16px;min-width:0}
+.play{box-shadow:0 5px 14px #1d6fd633;transition:transform .18s ease}.game:hover .play{transform:translateX(3px)}
+.fun-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0 30px}
+.fun-tip{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px;color:var(--muted)}
+.fun-tip b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
+@media(max-width:560px){.hero{padding:24px 20px}.hero:after{right:10px;top:12px;font-size:52px;opacity:.55}.game{align-items:flex-start;padding:17px;flex-wrap:wrap}.game-copy{gap:11px}.game-icon{width:46px;height:46px;font-size:24px}.play{margin-left:57px}.fun-strip{grid-template-columns:1fr}.fun-tip{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
 h1{font:600 clamp(30px,6vw,44px)/1.15 var(--display);letter-spacing:-.04em;margin:8px 0}
 .intro{color:var(--muted);max-width:55ch;margin:0 0 28px}
