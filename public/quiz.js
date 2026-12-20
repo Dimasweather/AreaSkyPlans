@@ -154,7 +154,7 @@ rows('Sports','regular',[
 ['In soccer, what is it called when a player scores three goals in a match?',['Hat-trick','Grand slam','Eagle','Triple play'],0,'A hat-trick is three goals by one player in a match.'],
 ['How many rings are on the Olympic symbol?',['Five','Four','Six','Seven'],0,'The Olympic symbol has five interlaced rings.'],
 ['Which sport uses the terms love, deuce and ace?',['Tennis','Cricket','Hockey','Volleyball'],0,'These are standard terms in tennis scoring and play.'],
-['What is the maximum score with one dart in standard darts?',['60','50','100',' triple 20 is 20'],0,'The triple-20 segment scores 60 points with one dart.'],
+['What is the maximum score with one dart in standard darts?',['60','50','100','20'],0,'The triple-20 segment scores 60 points with one dart.'],
 ['In baseball, how many strikes usually make an out?',['Three','Two','Four','Five'],0,'A batter is out after a third strike, subject to specific dropped-third-strike rules.'],
 ['Which sport features a scrum?',['Rugby','Golf','Swimming','Badminton'],0,'A scrum restarts play in rugby after certain infringements.'],
 ['What color jersey is worn by the overall leader of the Tour de France?',['Yellow','Green','Polka dot','White'],0,'The yellow maillot jaune identifies the general classification leader.']
@@ -380,7 +380,7 @@ function ask(){
  $('quiz-question').textContent=q.q;
  $('quiz-options').innerHTML=choices.map(function(c,i){return '<button type="button" class="quiz-answer" data-correct="'+c.correct+'" data-index="'+i+'"><span class="quiz-letter">'+String.fromCharCode(65+i)+'</span><span>'+escapeHTML(c.text)+'</span></button>';}).join('');
  $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;$('quiz-stop').hidden=false;
- $('quiz-score').textContent=state.score;$('quiz-answered').textContent=state.answered;
+ $('quiz-score').textContent=state.score;$('quiz-answered').textContent=state.answered;$('quiz-correct').textContent=state.correct;$('quiz-incorrect').textContent=state.incorrect;
  show('play');
 }
 function show(id){root.querySelectorAll('[data-screen]').forEach(function(s){s.hidden=s.dataset.screen!==id;});}
