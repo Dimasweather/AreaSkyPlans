@@ -23,7 +23,7 @@ export async function handleQuizGenerate(request, env) {
 
   // Best-effort per-IP quotas backed by the existing Worker KV binding.
   // Hash the address so raw client IPs are never stored in KV.
-  const clientIp = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || '';
+  const clientIp = request.headers.get('CF-Connecting-IP') || '';
   if (!clientIp) return reply({ error: 'Could not verify request source.' }, 400);
   if (!env.WX) return reply({ error: 'Quiz generation is temporarily unavailable.' }, 503);
   const ipDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clientIp));
@@ -31,20 +31,26 @@ export async function handleQuizGenerate(request, env) {
   const now = Date.now();
   const windowKey = 'quiz-rate:10m:' + ipKey + ':' + Math.floor(now / 600000);
   const dayKey = 'quiz-rate:day:' + ipKey + ':' + Math.floor(now / 86400000);
-  const [windowCount, dayCount] = await Promise.all([env.WX.get(windowKey), env.WX.get(dayKey)]);
-  const shortCount = Number(windowCount || 0);
-  const dailyCount = Number(dayCount || 0);
-  if (shortCount >= 5 || dailyCount >= 30) {
-    const retryAfter = shortCount >= 5 ? 600 - Math.floor((now % 600000) / 1000) : 86400 - Math.floor((now % 86400000) / 1000);
-    return new Response(JSON.stringify({ error: 'Quiz generation limit reached. Please try again later.' }), {
-      status: 429,
-      headers: { ...headers, 'Retry-After': String(Math.max(1, retryAfter)) },
-    });
+  let shortCount, dailyCount;
+  try {
+    const [windowCount, dayCount] = await Promise.all([env.WX.get(windowKey), env.WX.get(dayKey)]);
+    shortCount = Number(windowCount || 0);
+    dailyCount = Number(dayCount || 0);
+    if (shortCount >= 5 || dailyCount >= 30) {
+      const retryAfter = shortCount >= 5 ? 600 - Math.floor((now % 600000) / 1000) : 86400 - Math.floor((now % 86400000) / 1000);
+      return new Response(JSON.stringify({ error: 'Quiz generation limit reached. Please try again later.' }), {
+        status: 429,
+        headers: { ...headers, 'Retry-After': String(Math.max(1, retryAfter)) },
+      });
+    }
+    await Promise.all([
+      env.WX.put(windowKey, String(shortCount + 1), { expirationTtl: 1200 }),
+      env.WX.put(dayKey, String(dailyCount + 1), { expirationTtl: 172800 }),
+    ]);
+  } catch (error) {
+    console.error('Quiz rate limiter unavailable:', error);
+    return reply({ error: 'Quiz generation is temporarily unavailable.' }, 503);
   }
-  await Promise.all([
-    env.WX.put(windowKey, String(shortCount + 1), { expirationTtl: 1200 }),
-    env.WX.put(dayKey, String(dailyCount + 1), { expirationTtl: 172800 }),
-  ]);
 
   let input;
   try {
