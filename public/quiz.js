@@ -349,7 +349,7 @@ var bestKey='asqQuizBestV1',best=0;
 try{best=Number(localStorage.getItem(bestKey))||0}catch(e){}
 function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=b[i];b[i]=b[j];b[j]=x;}return b;}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
-function freshState(category){return {category:category,phase:'regular',round:1,score:0,answered:0,correct:0,incorrect:0,regularIndex:0,bigIndex:0,regularSet:[],bigSet:[],regularUsed:{},bigUsed:{},groqRecent:{},current:null,locked:false,bigCategory:null};}
+function freshState(category){return {cancelled:false,category:category,phase:'regular',round:1,score:0,answered:0,correct:0,incorrect:0,regularIndex:0,bigIndex:0,regularSet:[],bigSet:[],regularUsed:{},bigUsed:{},groqRecent:{},current:null,locked:false,bigCategory:null};}
 function pickBuiltIn(category,type,count,used){
  var pool=bank[category][type],available=pool.filter(function(q){return !used[pool.indexOf(q)]});
  if(available.length<count){used={};available=pool.slice();}
@@ -387,7 +387,7 @@ async function beginRegular(){
  $('quiz-options').innerHTML='';
  $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
  var p=await prepareRound(state.category,'regular',7,3,state.regularUsed);
- if(!state)return;
+ if(!state||state.cancelled)return;
  state.regularSet=p.items;state.regularUsed=p.used;
  state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
@@ -399,7 +399,7 @@ async function beginBig(){
  $('quiz-options').innerHTML='';
  $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;
  var p=await prepareRound(state.bigCategory,'big',5,2,state.bigUsed);
- if(!state)return;
+ if(!state||state.cancelled)return;
  state.bigSet=p.items;state.bigUsed=p.used;
  state.questionSource=p.generated?'Built-in + Groq questions':'Built-in questions (Groq unavailable)';
  ask();
@@ -474,7 +474,7 @@ function finalResults(){
  $('final-best').textContent=best;$('final-rounds').textContent=state.round;
  show('final-results');
 }
-function stop(){if(!state)return;finalResults();}
+function stop(){if(!state)return;state.cancelled=true;finalResults();}
 function start(category){state=freshState(category);beginRegular();}
 function welcome(){state=null;$('welcome-best').textContent=best;show('welcome');}
 root.addEventListener('click',function(e){
