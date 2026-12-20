@@ -247,7 +247,8 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 .quiz-result-grid span{font-size:12px;color:var(--ink2)}
 @media(max-width:420px){.quiz-play-top{display:block}.quiz-live-stats{margin-top:8px}.quiz-result-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.quiz-category-grid{gap:7px}.quiz-category-choice span,.quiz-category{font-size:13px;padding:8px}}
 </style>
-\n<footer class="foot">
+
+<footer class="foot">
 <style>
 .foot{padding:22px 20px 40px;font-size:13px;color:var(--ink2);line-height:1.5}
 .foot p+p{margin-top:8px}
@@ -518,7 +519,8 @@ function groupDays(periods){
 function render(){
   var st=S.station,fc=S.fc,now=new Date();
   var latest=st&&st.latest?st.latest:null;
-  var age=latest?now.getTime()-latest.ts:null;\n  var fresh=latest&&(S.mode==='sample'||age<=FRESH_MS);
+  var age=latest?now.getTime()-latest.ts:null;
+  var fresh=latest&&(S.mode==='sample'||age<=FRESH_MS);
   var hourly=fc&&fc.hourly&&fc.hourly[0]?fc.hourly[0]:null;
   var today=dateKey(now),sun=sunTimes(today);
   document.body.setAttribute('data-sky',skyPhase(now,sun));
@@ -527,7 +529,8 @@ function render(){
   var chip=$('chip'),ct=$('chip-text'),src=$('src');
   if(S.mode==='sample'){chip.dataset.state='sample';ct.textContent='Sample data';}
   else if(fresh){chip.dataset.state='live';ct.textContent='Live · '+ago(latest.ts);}
-  else if(latest&&age>OFFLINE_MS){chip.dataset.state='offline';ct.textContent='Station offline · '+ago(latest.ts);}\n  else{chip.dataset.state='forecast';ct.textContent='Forecast';}
+  else if(latest&&age>OFFLINE_MS){chip.dataset.state='offline';ct.textContent='Station offline · '+ago(latest.ts);}
+  else{chip.dataset.state='forecast';ct.textContent='Forecast';}
 
   /* temperature */
   var temp=null;
@@ -682,5 +685,6 @@ var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeou
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 </script>
+<script src="quiz.js" defer></script>
 </body>
 </html>
