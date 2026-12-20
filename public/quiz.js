@@ -363,7 +363,7 @@ function beginRegular(){
  ask();
 }
 function beginBig(){
- state.phase='big';state.bigIndex=0;
+ state.phase='big';state.bigIndex=0;state.bigStartScore=state.score;
  var p=pickSet(state.bigCategory,'big',5,state.bigUsed);state.bigSet=p.items;state.bigUsed=p.used;
  ask();
 }
@@ -389,6 +389,7 @@ function answer(btn){
  var right=btn.dataset.correct==='true',isBig=state.phase==='big';
  state.answered++;
  if(right){state.correct++;state.score+=isBig?2:1;}else state.incorrect++;
+ if(state.score>best){best=state.score;try{localStorage.setItem(bestKey,String(best));}catch(e){}}
  $('quiz-score').textContent=state.score;$('quiz-answered').textContent=state.answered;
  root.querySelectorAll('.quiz-answer').forEach(function(b){b.disabled=true;if(b.dataset.correct==='true')b.classList.add('is-correct');else if(b===btn)b.classList.add('is-wrong');});
  $('quiz-feedback').hidden=false;
@@ -422,6 +423,7 @@ function bigResults(){
  $('result-incorrect').textContent=state.incorrect;
  $('result-answered').textContent=state.answered;
  $('result-big-category').textContent=state.bigCategory;
+ $('result-big-points').textContent=(state.score-state.bigStartScore)+' / 10 points';
  if(state.score>best){best=state.score;try{localStorage.setItem(bestKey,String(best));}catch(e){}}
  $('result-best').textContent=best;
  show('round-results');
@@ -448,7 +450,7 @@ root.addEventListener('click',function(e){
  case 'quiz-continue':continueGame();break;
  case 'quiz-stop-results':finalResults();break;
  case 'quiz-new':welcome();break;
- case 'quiz-back':welcome();break;
+ case 'quiz-back':finalResults();break;
  }
 });
 function renderCategories(){
