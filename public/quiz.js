@@ -4,7 +4,7 @@
 var CATEGORIES=['Tech','Nature','Weather','Filmmaking','Celebrities','Space & Astronomy','Science','Geography','Sports','History'];
 var bank={}; CATEGORIES.forEach(function(c){bank[c]={regular:[],big:[]};});
 function add(c,t,q,a,correct,why){bank[c][t].push({q:q,a:a,correct:correct,why:why});}
-function rows(c,t,items){items.forEach(function(x){add(c,t,x[0],x[1],x[2],x[3]));}}
+function rows(c,t,items){items.forEach(function(x){add(c,t,x[0],x[1],x[2],x[3]);}}
 rows('Tech','regular',[
 ['What does CPU stand for?',['Central Processing Unit','Computer Power Utility','Core Program Unit','Central Performance User'],0,'The CPU executes instructions and coordinates a computer’s work.'],
 ['Which language is primarily used to structure web pages?',['HTML','SQL','Python','C'],0,'HTML describes the structure and meaning of web content.'],
@@ -184,6 +184,89 @@ rows('History','big',[
 ['Which empire used quipu for record-keeping?',['Inca Empire','Roman Empire','Mongol Empire','Ottoman Empire'],0,'The Inca used knotted-cord quipu to record information, including numerical data.'],
 ['Which battle in 1066 led to Norman rule in England?',['Battle of Hastings','Battle of Agincourt','Battle of Bosworth Field','Battle of Tours'],0,'William the Conqueror defeated Harold II at Hastings in 1066.'],
 ['Which ancient Greek historian is often called the “Father of History”?',['Herodotus','Thucydides','Plato','Homer'],0,'Herodotus wrote the Histories, an influential account of the Greco-Persian Wars and related events.']
+]);
+
+
+/* Second regular-question bank: keeps back-to-back rounds from recycling the same handful of prompts. */
+rows('Tech','regular',[
+['Which company develops the Android operating system?',['Google','Nintendo','Adobe','Canon'],0,'Google leads development of the Android platform.'],
+['What does a VPN create between a device and a network endpoint?',['An encrypted tunnel','A physical cable','A new email address','A larger hard drive'],0,'A virtual private network can encrypt traffic between the device and VPN server.'],
+['Which file extension is commonly used for a JavaScript source file?',['.js','.py','.css','.sql'],0,'The .js extension is conventionally used for JavaScript files.'],
+['What is two-factor authentication?',['Using two different types of proof to sign in','Using the same password twice','Signing in on two devices','Changing a password every two days'],0,'Two-factor authentication combines distinct factors, such as a password and a security key.'],
+['Which unit is commonly used to measure network data rate?',['Bits per second','Pixels per inch','Watts per hour','Degrees Celsius'],0,'Network throughput is commonly expressed in bits per second.'],
+['What does a QR code store?',['Encoded information readable by a scanner','Only a person’s photograph','A computer’s operating system','A Wi-Fi signal itself'],0,'A QR code is a two-dimensional barcode that encodes data.']
+]);
+rows('Nature','regular',[
+['Which animal is the largest land mammal?',['African bush elephant','White rhinoceros','Hippopotamus','Giraffe'],0,'The African bush elephant is the largest living land mammal.'],
+['What is the term for animals active mainly at night?',['Nocturnal','Diurnal','Arboreal','Aquatic'],0,'Nocturnal animals are primarily active during the night.'],
+['Which plant part usually develops into a fruit?',['Ovary of a flower','Root cap','Leaf blade','Stem node'],0,'After fertilization, the flower ovary typically develops into a fruit.'],
+['What do earthworms help improve in soil?',['Aeration and mixing','Salinity','Plastic content','Sunlight levels'],0,'Earthworms burrow and mix organic matter, helping soil structure and aeration.'],
+['Which is a renewable natural resource when managed sustainably?',['Timber','Coal','Natural gas','Uranium'],0,'Forests can regrow, so timber can be renewable when harvesting is sustainable.'],
+['What is the name for an animal that eats both plants and animals?',['Omnivore','Herbivore','Carnivore','Detritivore'],0,'Omnivores consume food from both plant and animal sources.']
+]);
+rows('Weather','regular',[
+['What does a hygrometer measure?',['Humidity','Air pressure','Wind direction','Solar radiation'],0,'A hygrometer measures moisture in the air.'],
+['What is the freezing point of water at standard pressure?',['0°C','10°C','32°C','100°C'],0,'Pure water freezes at 0°C, equivalent to 32°F, at standard pressure.'],
+['Which cloud is usually thin, wispy and high in the sky?',['Cirrus','Cumulus','Stratus','Nimbostratus'],0,'Cirrus clouds are high-level clouds made mostly of ice crystals.'],
+['What is wind chill?',['How cold wind makes exposed skin feel','The actual air temperature','The temperature of rain','The speed of a cold front'],0,'Wind chill describes the enhanced heat loss from exposed skin in cold, windy conditions.'],
+['What is a rain shadow?',['A dry area on the leeward side of a mountain','A dark cloud at sunset','A type of radar echo','A ring around a hurricane'],0,'Air loses moisture on the windward side, leaving drier air descending on the leeward side.'],
+['Which season has the longest daylight in the Northern Hemisphere?',['Summer','Winter','Autumn','Spring'],0,'The Northern Hemisphere receives its longest daylight near the June solstice.']
+]);
+rows('Filmmaking','regular',[
+['What is a screenplay?',['The written script for a film','A camera support','A sound mixing console','A lighting gel'],0,'A screenplay contains the story, dialogue and action intended for the screen.'],
+['Which camera movement rotates horizontally from a fixed position?',['Pan','Tilt','Dolly','Crane'],0,'A pan moves the camera left or right around a fixed vertical axis.'],
+['What is Foley in film sound?',['Custom-recorded everyday sound effects','A camera lens brand','A type of film stock','A method of color correction'],0,'Foley artists perform and record sounds such as footsteps and cloth movement.'],
+['What does a producer commonly oversee?',['Planning, resources and production logistics','Only the camera focus','The theater projection booth','The actors’ dialogue delivery'],0,'Producers help organize financing, staffing, schedules and overall production.'],
+['What is a “wide shot” designed to show?',['A subject in its surrounding environment','Only a character’s eyes','A tiny object detail','A close view of a microphone'],0,'A wide shot establishes the subject’s surroundings and spatial context.'],
+['What does continuity help maintain?',['Consistency between shots','The camera’s battery charge','A fixed movie length','The theater’s ticket price'],0,'Continuity keeps details such as props, positions and costumes consistent across edits.']
+]);
+rows('Celebrities','regular',[
+['Which actor played Iron Man in the Marvel Cinematic Universe?',['Robert Downey Jr.','Chris Evans','Mark Ruffalo','Chris Hemsworth'],0,'Robert Downey Jr. portrayed Tony Stark / Iron Man.'],
+['Which singer is known for the song “Rolling in the Deep”?',['Adele','Dua Lipa','Sia','Katy Perry'],0,'Adele released “Rolling in the Deep” on her album 21.'],
+['Who directed the film Jaws?',['Steven Spielberg','George Lucas','James Cameron','Ron Howard'],0,'Steven Spielberg directed the 1975 thriller Jaws.'],
+['Which actor starred as the title character in the 2004 film Ray?',['Jamie Foxx','Will Smith','Forest Whitaker','Don Cheadle'],0,'Jamie Foxx portrayed musician Ray Charles and won an Academy Award.'],
+['Which band released the album Abbey Road?',['The Beatles','The Rolling Stones','Queen','The Who'],0,'The Beatles released Abbey Road in 1969.'],
+['Who played Katniss Everdeen in The Hunger Games films?',['Jennifer Lawrence','Emma Stone','Shailene Woodley','Hailee Steinfeld'],0,'Jennifer Lawrence portrayed Katniss Everdeen in the film series.']
+]);
+rows('Space & Astronomy','regular',[
+['Which planet is famous for its Great Red Spot?',['Jupiter','Mars','Venus','Uranus'],0,'Jupiter’s Great Red Spot is a long-lived giant storm.'],
+['What is a light-year a measure of?',['Distance','Time','Brightness','Mass'],0,'A light-year is the distance light travels in one year.'],
+['Which planet is closest to the Sun?',['Mercury','Venus','Earth','Mars'],0,'Mercury is the innermost planet in the Solar System.'],
+['What do astronauts wear to protect themselves in space?',['Spacesuit','Wetsuit','Hazmat raincoat','Flight jacket'],0,'A spacesuit provides pressure, oxygen and thermal protection.'],
+['What is the name of the first artificial satellite?',['Sputnik 1','Explorer 1','Vostok 1','Luna 2'],0,'The Soviet Union launched Sputnik 1 in 1957.'],
+['Which planet rotates on its side relative to its orbit?',['Uranus','Mercury','Earth','Mars'],0,'Uranus has an extreme axial tilt of about 98 degrees.']
+]);
+rows('Science','regular',[
+['What is the chemical symbol for oxygen?',['O','Ox','Og','Oy'],0,'The chemical symbol for oxygen is O.'],
+['Which blood cells help carry oxygen?',['Red blood cells','White blood cells','Platelets','Stem cells'],0,'Hemoglobin in red blood cells binds and transports oxygen.'],
+['What is the boiling point of water at sea level?',['100°C','50°C','0°C','150°C'],0,'At standard atmospheric pressure, water boils at 100°C.'],
+['Which scientist formulated the three laws of motion?',['Isaac Newton','Albert Einstein','Marie Curie','Galileo Galilei'],0,'Newton published his laws of motion in the Principia in 1687.'],
+['What is the center of an atom called?',['Nucleus','Electron cloud','Isotope','Molecule'],0,'An atom’s nucleus contains protons and neutrons.'],
+['Which vitamin can the body produce in skin with sunlight exposure?',['Vitamin D','Vitamin C','Vitamin B12','Vitamin K'],0,'UVB light helps skin synthesize vitamin D.']
+]);
+rows('Geography','regular',[
+['What is the capital of Canada?',['Ottawa','Toronto','Vancouver','Montreal'],0,'Ottawa is Canada’s capital city.'],
+['Which desert covers much of Botswana and Namibia?',['Kalahari','Gobi','Atacama','Mojave'],0,'The Kalahari is a large semi-arid sandy savanna region in southern Africa.'],
+['Which country is shaped like a boot?',['Italy','Norway','Chile','Vietnam'],0,'Italy’s peninsula is commonly described as boot-shaped.'],
+['What is the capital of Australia?',['Canberra','Sydney','Melbourne','Perth'],0,'Canberra is Australia’s capital, located between Sydney and Melbourne.'],
+['Which U.S. state has the longest coastline?',['Alaska','Florida','California','Texas'],0,'Alaska has by far the longest coastline among U.S. states.'],
+['Which river runs through Paris?',['Seine','Rhine','Danube','Loire'],0,'The Seine flows through the heart of Paris.']
+]);
+rows('Sports','regular',[
+['How many bases are on a standard baseball field?',['Four','Three','Five','Six'],0,'A baseball diamond has four bases, including home plate.'],
+['In which sport would you perform a slam dunk?',['Basketball','Volleyball','Tennis','Handball'],0,'A slam dunk is a basketball shot scored by putting the ball directly through the hoop.'],
+['What is the standard distance of a marathon?',['42.195 kilometres','40 kilometres','50 kilometres','26 kilometres'],0,'A marathon is 42.195 km, or 26 miles and 385 yards.'],
+['Which sport uses a shuttlecock?',['Badminton','Squash','Table tennis','Lacrosse'],0,'Badminton players hit a feathered or synthetic shuttlecock over a net.'],
+['How many points is a touchdown worth before the extra-point attempt?',['Six','Three','Seven','Two'],0,'A touchdown scores six points in American football.'],
+['Which sport is played at Wimbledon?',['Tennis','Cricket','Polo','Rugby'],0,'Wimbledon is one of tennis’s four Grand Slam tournaments.']
+]);
+rows('History','regular',[
+['Which ancient civilization built the Colosseum?',['Romans','Egyptians','Persians','Phoenicians'],0,'The Colosseum was built in Rome under the Flavian emperors.'],
+['Who was the first woman to fly solo across the Atlantic Ocean?',['Amelia Earhart','Bessie Coleman','Harriet Quimby','Valentina Tereshkova'],0,'Amelia Earhart completed her solo transatlantic flight in 1932.'],
+['The Great Fire of London occurred in which year?',['1666','1555','1707','1812'],0,'The Great Fire of London devastated parts of the city in September 1666.'],
+['Which U.S. document begins “We the People”?',['The Constitution','The Declaration of Independence','The Articles of Confederation','The Emancipation Proclamation'],0,'The opening words of the U.S. Constitution are “We the People.”'],
+['Who was the Egyptian queen associated with Julius Caesar and Mark Antony?',['Cleopatra VII','Nefertiti','Hatshepsut','Sobekneferu'],0,'Cleopatra VII ruled Ptolemaic Egypt and was allied with both Roman leaders.'],
+['Which wall divided Berlin during the Cold War?',['Berlin Wall','Hadrian’s Wall','Great Wall','Western Wall'],0,'The Berlin Wall separated East and West Berlin from 1961 until 1989.']
 ]);
 
 var root=document.getElementById('quiz'),state=null;
