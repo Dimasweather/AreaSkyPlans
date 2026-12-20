@@ -376,7 +376,7 @@ function ask(){
  var total=isBig?5:7,number=index+1;
  $('quiz-kicker').textContent=isBig?'BIG QUIZ · '+state.bigCategory.toUpperCase()+' · 2 POINTS EACH':'REGULAR QUIZ · '+state.category.toUpperCase()+' · 1 POINT EACH';
  $('quiz-progress-label').textContent='Round '+state.round+' · '+(isBig?'Big Quiz':'Regular Quiz')+' · Question '+number+' of '+total;
- $('quiz-progress').max=total;$('quiz-progress').value=number-1;
+ $('quiz-progress').max=total;$('quiz-progress').value=number;
  $('quiz-question').textContent=q.q;
  $('quiz-options').innerHTML=choices.map(function(c,i){return '<button type="button" class="quiz-answer" data-correct="'+c.correct+'" data-index="'+i+'"><span class="quiz-letter">'+String.fromCharCode(65+i)+'</span><span>'+escapeHTML(c.text)+'</span></button>';}).join('');
  $('quiz-feedback').hidden=true;$('quiz-next').hidden=true;$('quiz-stop').hidden=false;
