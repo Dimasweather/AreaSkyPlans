@@ -19,6 +19,7 @@ Use two-step verification on every account. Never paste passwords, tokens or key
    - `INGEST_TOKEN` (secret): a long random string, 24+ characters. Keep it only in Cloudflare and in the gateway.
    - `NWS_CONTACT` (secret, optional): an email address for weather.gov to reach you (for example the weather email). It goes in the User-Agent. It is a secret on purpose, because plain variables get wiped on every deploy.
    - `TELEGRAM_BOT_TOKEN` (secret): the token from @BotFather, if you want Telegram alerts.
+   - `GROQ_API_KEY` (secret): your Groq API key, used by the quiz to generate extra questions. Add it in Worker Settings → Variables and Secrets; never put it in the website or repository.
 4. **Check the page.** Open the workers.dev address. At first it says "Offline" for the sensor and shows the weather.gov forecast. Without the sensor, the temperature tile will be empty until the first reading arrives.
 
 ## Connect the Ecowitt gateway (when it arrives)
