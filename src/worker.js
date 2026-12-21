@@ -7,14 +7,12 @@ import { handleLatest } from './latest.js';
 import { handleIngest } from './ingest.js';
 import { handleTelegramHook, handleTelegramSetup } from './telegram.js';
 import { runAlerts, describeNow } from './alerts.js';
-import { handleQuizGenerate } from './quiz.js';
 
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path === '/api/forecast') return handleForecast(env);
     if (path === '/api/latest') return handleLatest(env);
-    if (path === '/api/quiz/generate') return handleQuizGenerate(request, env);
     if (path.startsWith('/api/ingest/')) {
       let token = '';
       try { token = decodeURIComponent(path.slice('/api/ingest/'.length)); } catch (e) { /* bad encoding */ }
