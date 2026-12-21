@@ -499,7 +499,7 @@ function render(){
   else if(hourly){temp=hourly.temperature;src.textContent='From the weather.gov forecast';}
   else{src.textContent='No data yet';}
   $('temp').textContent=temp==null?'--':dg(temp);
-  $('deg').textContent='°'+UNIT;$('sub-temp').textContent='°'+UNIT+', measured outside';
+  $('deg').textContent='°'+UNIT;$('sub-temp').textContent='°'+UNIT+(fresh?', measured outside':hourly?', from weather.gov':'');
   $('unit').innerHTML='<span class="'+(UNIT==='F'?'on':'')+'">°F</span><span class="'+(UNIT==='C'?'on':'')+'">°C</span>';
 
   /* forecast pieces */
