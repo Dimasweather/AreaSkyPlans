@@ -11,7 +11,11 @@ export async function handleAI(request, env) {
   if (!env.GROQ_API_KEY) return json({ error: 'AreaSky AI is not configured yet. Add the GROQ_API_KEY secret in Cloudflare Worker settings.' }, 503);
 
   let body;
-  try { body = await request.json(); } catch { return json({ error: 'Please send a valid message.' }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 16000) return json({ error: 'That request is too large. Please shorten the message.' }, 413);
+    body = JSON.parse(raw);
+  } catch { return json({ error: 'Please send a valid message.' }, 400); }
   const message = typeof body?.message === 'string' ? body.message.trim() : '';
   if (!message || message.length > 1200) return json({ error: 'Your message must be between 1 and 1,200 characters.' }, 400);
 
@@ -33,6 +37,7 @@ export async function handleAI(request, env) {
     location: 'Raleigh, North Carolina',
     station: station ? {
       latest: station.latest || null,
+      latestAgeMinutes: station.latest?.ts ? Math.max(0, Math.round((Date.now() - station.latest.ts) / 60000)) : null,
       history: Array.isArray(station.history) ? station.history.slice(-36) : [],
       historyWindow: 'Up to the latest 6 hours of saved samples, if available.',
     } : { status: 'No station storage is connected; do not invent station readings.' },
