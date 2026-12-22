@@ -5,7 +5,7 @@ A phone-app-style weather page for Raleigh, NC. It runs on one Cloudflare Worker
 ## What is in here
 
 - `public/` is the page (index.html), the phone-app files (manifest, icon, service worker).
-- `src/worker.js` routes requests. `src/ingest.js` takes sensor uploads. `src/latest.js` and `src/forecast.js` feed the page.
+- `src/ai.js` securely connects AreaSky AI to Groq using live AreaSkyPlans data. The chat page is `public/ai.html` and is available at `/ai`.\n- `src/worker.js` routes requests. `src/ingest.js` takes sensor uploads. `src/latest.js` and `src/forecast.js` feed the page.
 - `src/telegram.js` handles Telegram bot commands and subscriber messages; `src/alerts.js` sends scheduled weather alerts.
 - `wrangler.jsonc` is the Cloudflare config.
 
@@ -18,7 +18,7 @@ Use two-step verification on every account. Never paste passwords, tokens or key
 3. **Set the secrets.** In the Worker's Settings → Variables and Secrets:
    - `INGEST_TOKEN` (secret): a long random string, 24+ characters. Keep it only in Cloudflare and in the gateway.
    - `NWS_CONTACT` (secret, optional): an email address for weather.gov to reach you (for example the weather email). It goes in the User-Agent. It is a secret on purpose, because plain variables get wiped on every deploy.
-   - `TELEGRAM_BOT_TOKEN` (secret): the token from @BotFather, if you want Telegram alerts.
+   - `TELEGRAM_BOT_TOKEN` (secret): the token from @BotFather, if you want Telegram alerts.\n   - `GROQ_API_KEY` (secret): your Groq API key, required for AreaSky AI. Add it directly in Cloudflare; never put it in GitHub or the website.\n   - `GROQ_MODEL` (optional plain variable): defaults to `openai/gpt-oss-120b`.
 4. **Check the page.** Open the workers.dev address. At first it says "Offline" for the sensor and shows the weather.gov forecast. Without the sensor, the temperature tile will be empty until the first reading arrives.
 
 ## Connect the Ecowitt gateway (when it arrives)
@@ -55,3 +55,4 @@ Expect `ok`. A wrong token gives 404. Then reload the page and the Live chip sho
 - KV free tier allows about 1,000 writes a day. The Worker saves at most one reading per 5 minutes (about 288 a day) and keeps 24 hours of history.
 - The page refreshes every 5 minutes.
 - No sign-ups, no email collection, no ads in version 1.
+\n## AreaSky AI\n\nThe AI chat is available at `/ai` and from the **Ask AI** link on the weather page. It sends the current Raleigh NWS forecast and available home-station readings to Groq from the Worker. The Groq key stays server-side in Cloudflare. The AI is instructed to use only AreaSkyPlans weather data, never invent missing values, and distinguish measurements, forecasts, and recommendations. Chat history stays in the browser tab and is not saved to the Worker. Add the `GROQ_API_KEY` secret before using it.\n
