@@ -75,7 +75,7 @@ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
 </style>
 <header class="top">
 <div class="brand">AreaSkyPlans</div>
-<div class="top-r"><div class="chip" id="chip" data-state="loading" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="chip-text">Loading</span></div>
+<div class="top-r"><a class="ai-link" href="/ai">Ask AI</a><div class="chip" id="chip" data-state="loading" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="chip-text">Loading</span></div>
 <button type="button" class="unit" id="unit" aria-label="Temperature unit: switch between Fahrenheit and Celsius"></button></div>
 </header>
 <div class="alerts" id="alerts" hidden></div>
@@ -267,6 +267,8 @@ body{font-feature-settings:"tnum" 1}
 .arc figcaption span:last-child{grid-column:3;text-align:right}
 #daylight{grid-column:1 / -1;grid-row:2;text-align:left;font-size:13px}
 .top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ai-link{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid rgba(255,255,255,.45);border-radius:999px;color:#fff;text-decoration:none;font:600 12px var(--body);background:rgba(0,0,0,.16)}
+.ai-link:hover{background:rgba(255,255,255,.2)}
 .unit{display:inline-flex;padding:2px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.16);color:#fff;font:600 13px/1 var(--body);cursor:pointer;min-height:32px;align-items:stretch}
 .unit span{display:flex;align-items:center;padding:0 9px;border-radius:999px}
 .unit span.on{background:#fff;color:#14201b}
