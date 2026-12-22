@@ -35,7 +35,7 @@ h1,h2,p,ol{margin:0}
 <body data-sky="day">
 <main class="app">
 
-<section class="sky" aria-label="Current weather in Apex">
+<section class="sky" aria-label="Current weather in Raleigh">
 <style>
 body[data-sky=night]{--sky:linear-gradient(180deg,#12141c 0%,#2a2430 100%);--skytop:#12141c}
 body[data-sky=dawn]{--sky:linear-gradient(180deg,#2b2458 0%,#b0503f 100%);--skytop:#2b2458}
@@ -79,7 +79,7 @@ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
 <button type="button" class="unit" id="unit" aria-label="Temperature unit: switch between Fahrenheit and Celsius"></button></div>
 </header>
 <div class="alerts" id="alerts" hidden></div>
-<p class="place">Apex, North Carolina · <span id="clock">--</span></p>
+<p class="place">Raleigh, North Carolina · <span id="clock">--</span></p>
 <div class="temp-row"><h1 class="temp" id="temp" aria-label="Current temperature">--</h1><span class="deg" id="deg" aria-hidden="true">°F</span></div>
 <p class="src" id="src">Checking the station</p>
 <p class="cond" id="cond"></p>
@@ -215,7 +215,7 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 .foot p+p{margin-top:8px}
 </style>
 <p id="sample-note" hidden><b>Example numbers.</b> This preview is showing made-up sample data so you can see the layout. The live site shows real readings.</p>
-<p>Readings come from a home weather station in Apex. Forecast and alerts come from the National Weather Service (weather.gov). Sunrise and sunset are calculated. Dew point is calculated from temperature and humidity.</p>
+<p>Readings come from a home weather station. Forecast and alerts come from the National Weather Service (weather.gov). Sunrise and sunset are calculated. Dew point is calculated from temperature and humidity.</p>
 <p id="updated"></p>
 </footer>
 <style>
@@ -355,7 +355,7 @@ body{font-feature-settings:"tnum" 1}
 <script>
 (function(){
 'use strict';
-var LAT=35.7327,LON=-78.8503,TZ='America/New_York',FRESH_MS=20*60*1000,OFFLINE_MS=45*60*1000;
+var LAT=35.7796,LON=-78.6382,TZ='America/New_York',FRESH_MS=20*60*1000,OFFLINE_MS=45*60*1000;
 var $=function(id){return document.getElementById(id)};
 var fmtTime=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
 var fmtHour=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric'});
@@ -495,7 +495,7 @@ function render(){
 
   /* temperature */
   var temp=null;
-  if(fresh){temp=latest.tempF;src.textContent=S.mode==='sample'?'Example reading from the station':'From the station in Apex · '+ago(latest.ts);}
+  if(fresh){temp=latest.tempF;src.textContent=S.mode==='sample'?'Example reading from the station':'From the home station · '+ago(latest.ts);}
   else if(hourly){temp=hourly.temperature;src.textContent='From the weather.gov forecast';}
   else{src.textContent='No data yet';}
   $('temp').textContent=temp==null?'--':dg(temp);
