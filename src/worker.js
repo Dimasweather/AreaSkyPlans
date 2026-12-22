@@ -14,7 +14,7 @@ export default {
     const path = new URL(request.url).pathname;
     if (path === '/api/forecast') return handleForecast(env);
     if (path === '/api/ai') return handleAI(request, env);
-    if (path === '/ai' || path === '/ai/') return env.ASSETS.fetch(new Request(new URL('/ai.html', request.url), request));
+    if (path === '/ai' || path === '/ai/') return env.ASSETS.fetch(new Request(new URL('/ai.html', request.url), { headers: request.headers }));
     if (path === '/api/latest') return handleLatest(env);
     if (path.startsWith('/api/ingest/')) {
       let token = '';
