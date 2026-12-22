@@ -47,7 +47,7 @@ export async function describeNow(env, unit = 'F', now = new Date(), forecastFn 
   try { fc = await forecastFn(env); } catch (e) { /* forecast down */ }
   const cur = currentTemp(station, fc, now);
   const lines = [];
-  if (cur) lines.push(`Right now in Apex: ${fmtTemp(cur.t, unit)} (${cur.src}).`);
+  if (cur) lines.push(`Right now in Raleigh: ${fmtTemp(cur.t, unit)} (${cur.src}).`);
   const h = fc && fc.hourly && fc.hourly[0];
   if (h) lines.push(h.shortForecast + '.');
   const pop = fc ? tomorrowPop(fc, now) : null;
