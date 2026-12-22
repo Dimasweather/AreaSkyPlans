@@ -41,6 +41,13 @@ textarea{resize:vertical;min-height:52px;max-height:150px;flex:1;min-width:0;pad
 .note{font-size:12px;color:var(--muted);margin:8px 2px 0}
 .typing{color:var(--muted);font-size:13px;padding:4px}
 @media(max-width:480px){.shell{padding:0 15px}.message{max-width:94%}.intro{padding-top:25px}}
+body.embed{overflow:hidden}
+body.embed .shell{max-width:none;min-height:100%;height:100%;padding:0 14px}
+body.embed header,body.embed .intro{display:none}
+body.embed .chat{min-height:0;padding:14px 0 12px}
+body.embed .composer{padding-bottom:12px}
+body.embed .note{display:none}
+
 </style>
 </head>
 <body>
