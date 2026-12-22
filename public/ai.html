@@ -78,6 +78,7 @@ body.embed .note{display:none}
 <script>
 (function(){
 'use strict';
+if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
 var form=document.getElementById('form'),input=document.getElementById('prompt'),send=document.getElementById('send');
 var messages=document.getElementById('messages'),typing=document.getElementById('typing'),status=document.getElementById('status'),suggestions=document.getElementById('suggestions');
 var history=[];
