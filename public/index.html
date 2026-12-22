@@ -314,6 +314,12 @@ body{font-feature-settings:"tnum" 1}
   .sky{grid-column:1;grid-row:1 / span 3;position:sticky;top:0;min-height:100vh;margin:0;border-radius:0;padding:32px 28px;border-right:1px solid rgba(255,255,255,.12)}
   #now,#history,#week,#quiz{grid-column:2;padding-left:36px;padding-right:36px}
   #now{padding-top:36px}
+  /* Put the AI in the open left-hand desktop column, beside the lower forecast content. */
+  #area-ai{grid-column:1;grid-row:4;align-self:start;padding:28px 22px 24px;min-width:0}
+  #area-ai .ai-frame{height:min(680px,calc(100vh - 150px));min-height:480px}
+  #area-ai .ai-embed-heading{align-items:center}
+  #area-ai .ai-embed-heading h2{font-size:17px}
+  #area-ai .ai-popout{padding:0 11px;font-size:12px}
   .foot{grid-column:2;margin:32px 36px 0;padding-left:0;padding-right:0;border-top:1px solid var(--line)}
   .day{padding:15px 0}
 }
