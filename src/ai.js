@@ -8,7 +8,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 
 export async function handleAI(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
-  if (!env.GROQ_API_KEY) return json({ error: 'AreaSky AI is not configured yet. Add the GROQ_API_KEY secret in Cloudflare Worker settings.' }, 503);
+  if (!env.AREASKY_GROQ_API_KEY) return json({ error: 'AreaSky AI is not configured yet. Add the AREASKY_GROQ_API_KEY secret in Cloudflare Worker settings.' }, 503);
 
   let body;
   try {
@@ -61,9 +61,9 @@ export async function handleAI(request, env) {
   try {
     upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + env.GROQ_API_KEY, 'Content-Type': 'application/json' },
+      headers: { 'Authorization': 'Bearer ' + env.AREASKY_GROQ_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: env.GROQ_MODEL || MODEL_DEFAULT,
+        model: env.AREASKY_GROQ_MODEL || MODEL_DEFAULT,
         messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: message }],
         max_completion_tokens: 700,
       }),
@@ -84,5 +84,5 @@ export async function handleAI(request, env) {
   try { result = await upstream.json(); } catch { return json({ error: 'AreaSky AI received an unreadable response. Please try again.' }, 502); }
   const answer = result?.choices?.[0]?.message?.content;
   if (typeof answer !== 'string' || !answer.trim()) return json({ error: 'AreaSky AI did not return an answer. Please try again.' }, 502);
-  return json({ answer: answer.trim(), model: result.model || env.GROQ_MODEL || MODEL_DEFAULT, generatedAt: now });
+  return json({ answer: answer.trim(), model: result.model || env.AREASKY_GROQ_MODEL || MODEL_DEFAULT, generatedAt: now });
 }
