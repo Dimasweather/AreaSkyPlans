@@ -152,6 +152,22 @@ details.tv th,details.tv td{text-align:left;padding:5px 2px;border-top:1px solid
 <ol class="days" id="days"></ol>
 </section>
 
+<section class="block ai-embed-section" id="area-ai">
+<style>
+.ai-embed-section{padding-top:30px;padding-bottom:24px}
+.ai-embed-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.ai-embed-heading h2{margin:0;font:600 18px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.ai-popout{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;font:650 13px var(--body);white-space:nowrap}
+.ai-popout:hover{border-color:var(--accent);background:var(--info-bg)}
+.ai-frame-shell{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:26px;padding:5px;background:linear-gradient(135deg,rgba(106,167,242,.22),rgba(29,111,214,.05) 48%,rgba(123,224,164,.12));box-shadow:0 16px 42px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+.ai-frame{display:block;width:100%;height:590px;border:0;border-radius:21px;background:var(--bg)}
+@media(max-width:420px){.ai-frame-shell{border-radius:21px;padding:4px}.ai-frame{height:620px;border-radius:17px}.ai-embed-heading h2{font-size:16px}}
+</style>
+<div class="ai-embed-heading"><h2>AreaSky AI</h2><a class="ai-popout" href="/ai" target="_blank" rel="noopener">↗ Open full AI</a></div>
+<div class="ai-frame-shell"><iframe class="ai-frame" src="/ai?embed=1" title="AreaSky AI weather assistant" loading="lazy" allow="clipboard-read; clipboard-write"></iframe></div>
+</section>
+
+
 
 
 <style>
