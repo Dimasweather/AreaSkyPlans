@@ -41,7 +41,7 @@ export async function sendToAll(env, text) {
   return ok;
 }
 
-const HELP = `I'm the AreaSkyPlans bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Apex / Raleigh, NC.\n\nCommands:\n/now - the weather right now\n/f or /fahrenheit - show temperatures in °F\n/c or /celsius - show temperatures in °C\n/unit - show your current unit\n/stop - stop messages\n/help - this list`;
+const HELP = `I'm the AreaSkyPlans bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Raleigh, NC.\n\nCommands:\n/now - the weather right now\n/f or /fahrenheit - show temperatures in °F\n/c or /celsius - show temperatures in °C\n/unit - show your current unit\n/stop - stop messages\n/help - this list`;
 
 export async function handleTelegramHook(request, env, token, nowTextFn) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN || token !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
