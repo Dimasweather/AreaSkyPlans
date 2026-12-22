@@ -395,8 +395,11 @@ function skyPhase(now,s){
 
 /* ---------- weather maths ---------- */
 function dewPointF(tF,rh){
+  // A dew point is undefined when the station reports missing or zero humidity.
+  if(!Number.isFinite(tF)||!Number.isFinite(rh)||rh<=0||rh>100)return null;
   var T=(tF-32)*5/9,a=17.62,b=243.12,g=Math.log(rh/100)+a*T/(b+T);
-  return (b*g/(a-g))*9/5+32;
+  var result=(b*g/(a-g))*9/5+32;
+  return Number.isFinite(result)?result:null;
 }
 function pressureTrend(hist){
   hist=(hist||[]).filter(function(h){return h.pressInHg!=null});
@@ -548,7 +551,8 @@ function render(){
     var pv='--',ps='Collecting 3 hours of data';
     if(latest.pressInHg!=null){pv=latest.pressInHg.toFixed(2)+'<small>inHg</small>';ps=tr?'<span style="display:inline-flex;align-items:center;gap:4px">'+icons[tr.k==='fast'||tr.k==='down'?'down':tr.k==='up'||tr.k==='upfast'?'up':'flat']+tr.t+'</span>':ps;}
     tiles.push(tile('Pressure',pv,ps));
-    tiles.push(tile('Dew point',dg(dewPointF(latest.tempF,latest.rh))+'<small>°'+UNIT+'</small>','<span class="tag">Calculated</span>'));
+    var dew=dewPointF(latest.tempF,latest.rh);
+    tiles.push(tile('Dew point',dew==null?'--':dg(dew)+'<small>°'+UNIT+'</small>',dew==null?'Humidity reading unavailable':'<span class="tag">Calculated</span>'));
   }
   tiles.push(tile('Wind',wind?wind:'--',wind?'<span class="tag">From the forecast</span>':'No data yet'));
   $('tiles').innerHTML=tiles.join('');
