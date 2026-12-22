@@ -1,7 +1,7 @@
-// Fetches the Apex forecast, hourly forecast and active alerts from weather.gov (National Weather Service).
+// Fetches the Raleigh forecast, hourly forecast and active alerts from weather.gov (National Weather Service).
 // No key needed. NWS asks for a User-Agent with contact info: set NWS_CONTACT (an email or website) as a secret in Cloudflare.
-const LAT = 35.7327;
-const LON = -78.8503;
+const LAT = 35.7796;
+const LON = -78.6382;
 
 export async function fetchForecast(env) {
   const ua = env.NWS_CONTACT ? `AreaSkyPlans (${env.NWS_CONTACT})` : 'AreaSkyPlans weather site';
