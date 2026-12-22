@@ -321,6 +321,22 @@ body{font-feature-settings:"tnum" 1}
   .foot{padding:28px 36px 48px}
 }
 
+/* Desktop composition: weather hero and AI stack on the left; all weather
+   readings and forecast remain together in the right-hand column. */
+@media (min-width:1100px){
+  .app{max-width:1800px;display:grid;grid-template-columns:minmax(360px,32%) minmax(0,1fr);align-items:start;column-gap:0}
+  .sky{grid-column:1;grid-row:1;position:static;min-height:0;margin:0;padding:32px 28px;border-radius:0 0 24px 24px;border-right:1px solid var(--line)}
+  #area-ai{grid-column:1;grid-row:2;padding:24px 22px 28px;min-width:0}
+  #area-ai .ai-frame{width:100%;height:min(680px,calc(100vh - 180px));min-height:500px}
+  #now{grid-column:2;grid-row:1;padding:0 36px 0}
+  #history{grid-column:2;grid-row:2;padding:24px 36px 0}
+  #week{grid-column:2;grid-row:3;padding:24px 36px 0}
+  .foot{grid-column:2;grid-row:4;margin:28px 36px 0;padding:24px 0 40px;border-top:1px solid var(--line)}
+}
+@media (min-width:1500px){
+  .app{grid-template-columns:minmax(420px,32%) minmax(0,1fr)}
+}
+
 /* Short, wide screens (phone on its side) */
 @media (max-height:480px) and (orientation:landscape) and (min-width:500px){
   .temp{font-size:88px}
