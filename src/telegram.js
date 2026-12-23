@@ -3,7 +3,15 @@
 //   TELEGRAM_BOT_TOKEN  from @BotFather (never paste it anywhere else)
 // Subscribers (Telegram chat ids) live in KV under "subs".
 // Per-user unit preference lives in KV under "unit:<chatId>" ("F" or "C").
+import { checkRateLimit, clientIp, rateLimitedResponse } from './rateLimit.js';
+
 const MAX_SUBS = 50;
+const MAX_HOOK_BODY = 65536;
+const SETUP_RATE_LIMIT = 5;
+const SETUP_RATE_WINDOW_SEC = 3600; // 5 setup attempts per hour per IP
+const HOOK_RATE_LIMIT = 60;
+const HOOK_RATE_WINDOW_SEC = 60;
+
 const tg = (env, method, body) =>
   fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -51,6 +59,16 @@ export async function handleTelegramHook(request, env, token, nowTextFn) {
   if (request.headers.get('x-telegram-bot-api-secret-token') !== env.INGEST_TOKEN) {
     return new Response('not found', { status: 404 });
   }
+
+  const ip = clientIp(request);
+  const rl = await checkRateLimit(env, `rl:tghook:${ip}`, HOOK_RATE_LIMIT, HOOK_RATE_WINDOW_SEC);
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.resetSeconds, 'Telegram webhook rate limit reached.');
+  }
+
+  const length = Number(request.headers.get('content-length') || 0);
+  if (Number.isFinite(length) && length > MAX_HOOK_BODY) return new Response('payload too large', { status: 413 });
+
   const update = await request.json().catch(() => null);
   const m = update && update.message;
   if (!m || typeof m.text !== 'string' || !m.chat) return new Response('ok');
@@ -102,6 +120,13 @@ export async function handleTelegramSetup(request, env) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN) return new Response('not found', { status: 404 });
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
   if (request.headers.get('x-telegram-setup-token') !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
+
+  const ip = clientIp(request);
+  const rl = await checkRateLimit(env, `rl:tgsetup:${ip}`, SETUP_RATE_LIMIT, SETUP_RATE_WINDOW_SEC);
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.resetSeconds, 'Setup rate limit reached. Try again later.');
+  }
+
   const origin = new URL(request.url).origin.replace(/^http:/, 'https:');
   const body = { url: `${origin}/api/telegram/hook`, allowed_updates: ['message'], secret_token: env.INGEST_TOKEN };
   const r = await tg(env, 'setWebhook', body);
