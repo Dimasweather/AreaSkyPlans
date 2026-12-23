@@ -1,26 +1,57 @@
 // AreaSkyPlans AI: answers using only the live data supplied by this Worker.
 import { fetchForecast } from './forecast.js';
+import { checkRateLimit, clientIp, rateLimitedResponse } from './rateLimit.js';
+import { rejectIfTooLarge } from './security.js';
 
 const MODEL_DEFAULT = 'openai/gpt-oss-120b';
+const MAX_BODY_BYTES = 16000;
+// Free-tier friendly: 10 AI calls per IP per minute. Enough for normal use, stops abuse.
+const AI_RATE_LIMIT = 10;
+const AI_RATE_WINDOW_SEC = 60;
+
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
 });
 
 export async function handleAI(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
-  if (!env.AREASKY_GROQ_API_KEY) return json({ error: 'AreaSky AI is not configured yet. Add the AREASKY_GROQ_API_KEY secret in Cloudflare Worker settings.' }, 503);
+
+  const contentType = (request.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    return json({ error: 'Content-Type must be application/json.' }, 415);
+  }
+
+  const tooLarge = rejectIfTooLarge(request, MAX_BODY_BYTES);
+  if (tooLarge) return tooLarge;
+
+  if (!env.AREASKY_GROQ_API_KEY) {
+    return json({ error: 'AreaSky AI is not configured yet. Add the AREASKY_GROQ_API_KEY secret in Cloudflare Worker settings.' }, 503);
+  }
+
+  // Rate limit before any expensive work or Groq call.
+  const ip = clientIp(request);
+  const rl = await checkRateLimit(env, `rl:ai:${ip}`, AI_RATE_LIMIT, AI_RATE_WINDOW_SEC);
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.resetSeconds, 'AreaSky AI rate limit reached. Please wait a moment and try again.');
+  }
 
   let body;
   try {
     const raw = await request.text();
-    if (raw.length > 16000) return json({ error: 'That request is too large. Please shorten the message.' }, 413);
+    if (raw.length > MAX_BODY_BYTES) return json({ error: 'That request is too large. Please shorten the message.' }, 413);
     body = JSON.parse(raw);
-  } catch { return json({ error: 'Please send a valid message.' }, 400); }
+  } catch {
+    return json({ error: 'Please send a valid message.' }, 400);
+  }
+
   const message = typeof body?.message === 'string' ? body.message.trim() : '';
-  if (!message || message.length > 1200) return json({ error: 'Your message must be between 1 and 1,200 characters.' }, 400);
+  if (!message || message.length > 1200) {
+    return json({ error: 'Your message must be between 1 and 1,200 characters.' }, 400);
+  }
 
   // Do not forward browser-supplied conversation history or account/profile data to Groq.
   // The current message is intentionally sent to Groq so the AI can answer it.
+  // Never send secrets, session tokens, passwords, or private account data to Groq.
 
   let forecast = null;
   try { forecast = await fetchForecast(env); } catch (e) { console.error('AI forecast context unavailable'); }
