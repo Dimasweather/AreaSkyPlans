@@ -15,7 +15,6 @@
     }
   ],
   "kv_namespaces": [
-    // No id on purpose: Wrangler creates the storage in your account on first deploy.
-    { "binding": "WX" }
+    { "binding": "WX", "id": "91503ef6916c44ff8893bf8df3fd3005" }
   ]
 }
