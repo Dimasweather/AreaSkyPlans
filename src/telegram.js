@@ -49,7 +49,15 @@ export async function sendToAll(env, text) {
   return ok;
 }
 
-const HELP = `I'm the AreaSkyPlans bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Raleigh, NC.\n\nCommands:\n/now - the weather right now\n/f or /fahrenheit - show temperatures in °F\n/c or /celsius - show temperatures in °C\n/unit - show your current unit\n/stop - stop messages\n/help - this list`;
+const HELP = `I'm the AreaSkyPlans bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Raleigh, NC.
+
+Commands:
+/now - the weather right now
+/f or /fahrenheit - show temperatures in °F
+/c or /celsius - show temperatures in °C
+/unit - show your current unit
+/stop - stop messages
+/help - this list`;
 
 export async function handleTelegramHook(request, env, token, nowTextFn) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN) return new Response('not found', { status: 404 });
@@ -60,14 +68,20 @@ export async function handleTelegramHook(request, env, token, nowTextFn) {
     return new Response('not found', { status: 404 });
   }
 
+  // Fail open so a KV blip does not break the bot. Never return non-2xx to Telegram after auth —
+  // Telegram retries and may disable the webhook on repeated errors.
   const ip = clientIp(request);
-  const rl = await checkRateLimit(env, `rl:tghook:${ip}`, HOOK_RATE_LIMIT, HOOK_RATE_WINDOW_SEC);
+  const rl = await checkRateLimit(env, `rl:tghook:${ip}`, HOOK_RATE_LIMIT, HOOK_RATE_WINDOW_SEC, { failClosed: false });
   if (!rl.allowed) {
-    return rateLimitedResponse(rl.resetSeconds, 'Telegram webhook rate limit reached.');
+    console.error('Telegram webhook rate limited for', ip);
+    return new Response('ok');
   }
 
   const length = Number(request.headers.get('content-length') || 0);
-  if (Number.isFinite(length) && length > MAX_HOOK_BODY) return new Response('payload too large', { status: 413 });
+  if (Number.isFinite(length) && length > MAX_HOOK_BODY) {
+    // Still 200 so Telegram does not retry a huge payload forever.
+    return new Response('ok');
+  }
 
   const update = await request.json().catch(() => null);
   const m = update && update.message;
@@ -121,8 +135,9 @@ export async function handleTelegramSetup(request, env) {
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
   if (request.headers.get('x-telegram-setup-token') !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
 
+  // Fail closed: setup is rare and sensitive.
   const ip = clientIp(request);
-  const rl = await checkRateLimit(env, `rl:tgsetup:${ip}`, SETUP_RATE_LIMIT, SETUP_RATE_WINDOW_SEC);
+  const rl = await checkRateLimit(env, `rl:tgsetup:${ip}`, SETUP_RATE_LIMIT, SETUP_RATE_WINDOW_SEC, { failClosed: true });
   if (!rl.allowed) {
     return rateLimitedResponse(rl.resetSeconds, 'Setup rate limit reached. Try again later.');
   }
