@@ -49,15 +49,17 @@ export async function sendToAll(env, text) {
   return ok;
 }
 
-const HELP = `I'm the AreaSkyPlans bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Raleigh, NC.
-
-Commands:
-/now - the weather right now
-/f or /fahrenheit - show temperatures in °F
-/c or /celsius - show temperatures in °C
-/unit - show your current unit
-/stop - stop messages
-/help - this list`;
+const HELP = [
+  "I'm the AreaSkyPlans bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Raleigh, NC.",
+  "",
+  "Commands:",
+  "/now - the weather right now",
+  "/f or /fahrenheit - show temperatures in °F",
+  "/c or /celsius - show temperatures in °C",
+  "/unit - show your current unit",
+  "/stop - stop messages",
+  "/help - this list",
+].join("\n");
 
 export async function handleTelegramHook(request, env, token, nowTextFn) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN) return new Response('not found', { status: 404 });
@@ -100,7 +102,7 @@ export async function handleTelegramHook(request, env, token, nowTextFn) {
       await reply('Sorry, the list is full right now.');
     } else {
       await env.WX.put('subs', JSON.stringify([...subs, chat]));
-      await reply("You're in! You'll get freeze warnings, rain-tomorrow heads-ups and a morning summary.\n\n" + HELP);
+      await reply(["You're in! You'll get freeze warnings, rain-tomorrow heads-ups and a morning summary.", "", HELP].join("\n"));
     }
   } else if (cmd === '/stop') {
     if (isSub) await env.WX.put('subs', JSON.stringify(subs.filter((s) => s !== chat)));
