@@ -16,14 +16,24 @@ const num = (v) => {
 export async function handleIngest(request, env, token) {
   if (!env.INGEST_TOKEN || token !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
   if (!env.WX) return new Response('storage not set up', { status: 500 });
-  if (request.method !== 'POST' && request.method !== 'GET') return new Response('method not allowed', { status: 405 });
+  if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
 
+  const type = request.headers.get('content-type') || '';
+  const length = Number(request.headers.get('content-length') || 0);
+  if (length > 8192) return new Response('payload too large', { status: 413 });
+  const raw = await request.text();
+  if (raw.length > 8192) return new Response('payload too large', { status: 413 });
   const data = {};
-  new URL(request.url).searchParams.forEach((v, k) => (data[k] = v));
-  if (request.method === 'POST') {
-    const type = request.headers.get('content-type') || '';
-    if (type.includes('json')) Object.assign(data, await request.json().catch(() => ({})));
-    else new URLSearchParams(await request.text()).forEach((v, k) => (data[k] = v));
+  if (type.includes('application/json')) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return new Response('bad payload', { status: 400 });
+      Object.assign(data, parsed);
+    } catch { return new Response('bad payload', { status: 400 }); }
+  } else if (type.includes('application/x-www-form-urlencoded')) {
+    new URLSearchParams(raw).forEach((v, k) => (data[k] = v));
+  } else {
+    return new Response('unsupported content type', { status: 415 });
   }
 
   // Ecowitt field names: tempf, humidity (outdoor), baromrelin / baromabsin (pressure in inHg)
