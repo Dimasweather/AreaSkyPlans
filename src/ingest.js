@@ -4,9 +4,15 @@
 //
 // Free KV allows about 1,000 writes a day, so we save at most once every 5 minutes and keep
 // one history point every 10 minutes for 24 hours (about 288 writes a day).
+import { checkRateLimit, clientIp, rateLimitedPlain } from './rateLimit.js';
+
 const SAVE_EVERY_MS = 5 * 60 * 1000;
 const HISTORY_EVERY_MS = 10 * 60 * 1000;
 const KEEP_MS = 24 * 60 * 60 * 1000;
+const MAX_BODY_BYTES = 8192;
+// Burst protection: even with a valid token, limit how often one IP can hit ingest.
+const INGEST_RATE_LIMIT = 30;
+const INGEST_RATE_WINDOW_SEC = 60;
 
 const num = (v) => {
   const n = parseFloat(v);
@@ -14,15 +20,25 @@ const num = (v) => {
 };
 
 export async function handleIngest(request, env, token) {
+  // Wrong or missing token → 404 (do not reveal that the endpoint exists).
   if (!env.INGEST_TOKEN || token !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
   if (!env.WX) return new Response('storage not set up', { status: 500 });
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
 
-  const type = request.headers.get('content-type') || '';
+  // Fail open on KV rate-limit errors so a storage blip does not brick the gateway.
+  const ip = clientIp(request);
+  const rl = await checkRateLimit(env, `rl:ingest:${ip}`, INGEST_RATE_LIMIT, INGEST_RATE_WINDOW_SEC, { failClosed: false });
+  if (!rl.allowed) {
+    return rateLimitedPlain(rl.resetSeconds, 'rate limit exceeded');
+  }
+
+  const type = (request.headers.get('content-type') || '').toLowerCase();
   const length = Number(request.headers.get('content-length') || 0);
-  if (length > 8192) return new Response('payload too large', { status: 413 });
+  if (Number.isFinite(length) && length > MAX_BODY_BYTES) return new Response('payload too large', { status: 413 });
+
   const raw = await request.text();
-  if (raw.length > 8192) return new Response('payload too large', { status: 413 });
+  if (raw.length > MAX_BODY_BYTES) return new Response('payload too large', { status: 413 });
+
   const data = {};
   if (type.includes('application/json')) {
     try {
@@ -30,7 +46,8 @@ export async function handleIngest(request, env, token) {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return new Response('bad payload', { status: 400 });
       Object.assign(data, parsed);
     } catch { return new Response('bad payload', { status: 400 }); }
-  } else if (type.includes('application/x-www-form-urlencoded')) {
+  } else if (type.includes('application/x-www-form-urlencoded') || type === '' || type.includes('text/plain')) {
+    // Gateways often send form-urlencoded; some send bare query-style bodies.
     new URLSearchParams(raw).forEach((v, k) => (data[k] = v));
   } else {
     return new Response('unsupported content type', { status: 415 });
