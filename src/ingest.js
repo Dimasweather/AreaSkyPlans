@@ -4,7 +4,7 @@
 //
 // Free KV allows about 1,000 writes a day, so we save at most once every 5 minutes and keep
 // one history point every 10 minutes for 24 hours (about 288 writes a day).
-import { checkRateLimit, clientIp, rateLimitedResponse } from './rateLimit.js';
+import { checkRateLimit, clientIp, rateLimitedPlain } from './rateLimit.js';
 
 const SAVE_EVERY_MS = 5 * 60 * 1000;
 const HISTORY_EVERY_MS = 10 * 60 * 1000;
@@ -25,10 +25,11 @@ export async function handleIngest(request, env, token) {
   if (!env.WX) return new Response('storage not set up', { status: 500 });
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
 
+  // Fail open on KV rate-limit errors so a storage blip does not brick the gateway.
   const ip = clientIp(request);
-  const rl = await checkRateLimit(env, `rl:ingest:${ip}`, INGEST_RATE_LIMIT, INGEST_RATE_WINDOW_SEC);
+  const rl = await checkRateLimit(env, `rl:ingest:${ip}`, INGEST_RATE_LIMIT, INGEST_RATE_WINDOW_SEC, { failClosed: false });
   if (!rl.allowed) {
-    return rateLimitedResponse(rl.resetSeconds, 'Ingest rate limit reached. Slow down uploads.');
+    return rateLimitedPlain(rl.resetSeconds, 'rate limit exceeded');
   }
 
   const type = (request.headers.get('content-type') || '').toLowerCase();
