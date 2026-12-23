@@ -28,8 +28,6 @@ export function withSecurityHeaders(response) {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
     if (!headers.has(k)) headers.set(k, v);
   }
-  // HSTS only when the request was HTTPS (Cloudflare terminates TLS).
-  // Workers always see https for public traffic; set a moderate max-age.
   if (!headers.has('Strict-Transport-Security')) {
     headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }

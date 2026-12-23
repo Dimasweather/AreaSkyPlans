@@ -13,8 +13,16 @@ import { withSecurityHeaders } from './security.js';
 
 export default {
   async fetch(request, env) {
-    const response = await route(request, env);
-    return withSecurityHeaders(response);
+    try {
+      const response = await route(request, env);
+      return withSecurityHeaders(response);
+    } catch (err) {
+      console.error('Worker request failed:', err?.message || err);
+      return withSecurityHeaders(new Response('Internal error', {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+      }));
+    }
   },
 
   // Cron Trigger (every 15 minutes): freeze, rain-tomorrow, morning summary and station-quiet alerts on Telegram.
