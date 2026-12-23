@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c3f86">
+<title>AreaSkyPlans Quiz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Unbounded;src:url(fonts/unbounded.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--bg:#edf1ee;--ink:#14201b;--muted:#4b5d54;--line:#c4d1ca;--accent:#1d6fd6;--gold:#9a6a16;--display:Unbounded,system-ui,sans-serif;--body:Figtree,system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1511;--ink:#e6efe9;--muted:#9db1a6;--line:#25362d;--accent:#6aa7f2;--gold:#e0b15a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+button,a{font:inherit}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shell{max-width:760px;margin:auto;padding:0 20px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font:650 17px var(--display);letter-spacing:-.03em}
+.back{color:var(--accent);text-decoration:none;font-weight:650;font-size:14px}
+.eyebrow{margin:28px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:var(--accent)}
+.eyebrow.big{color:var(--gold)}
+h1{font:600 clamp(26px,5vw,36px)/1.15 var(--display);letter-spacing:-.04em;margin:0 0 10px}
+.intro{color:var(--muted);max-width:58ch;margin:0 0 8px}
+.best{font-size:14px;color:var(--muted);margin:14px 0 18px}
+.best b{color:var(--ink);font:600 18px var(--display)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 18px}
+.cat,.answer,.primary,.quiet{cursor:pointer}
+.cat,.answer{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);text-align:left}
+.cat.on,.cat:hover,.answer:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cat small{display:block;color:var(--muted);font-weight:500}
+.primary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700}
+.primary:disabled{opacity:.45;cursor:default}
+.quiet{min-height:42px;padding:0 8px;border:0;background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
+.meta b{color:var(--ink)}
+progress{width:100%;height:6px;margin:12px 0 18px;border:0;border-radius:6px;overflow:hidden;accent-color:var(--accent)}
+.q{font:600 clamp(20px,4vw,26px)/1.3 var(--display);letter-spacing:-.02em;margin:0 0 16px}
+.letter{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--line);font-size:12px;font-weight:700;flex:none}
+.answer.ok{border-color:#2b9b61;background:rgba(43,155,97,.12)}
+.answer.ok .letter{background:#2b9b61;color:#fff}
+.answer.bad{border-color:#c64b42;background:rgba(198,75,66,.1)}
+.answer.bad .letter{background:#c64b42;color:#fff}
+.note{margin-top:14px;padding:12px 14px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.note.ok{border-color:#2b9b61}
+.note.bad{border-color:#c64b42}
+.score{font:600 48px/1 var(--display);letter-spacing:-.04em;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:12px 0 18px}
+.stats b{display:block;font:600 20px var(--display)}
+.stats span{font-size:12px;color:var(--muted)}
+@media(max-width:520px){.grid,.stats{grid-template-columns:1fr 1fr}.shell{padding:0 15px 36px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand">AreaSkyPlans</div>
+  <a class="back" href="/">← Weather home</a>
+</header>
+<div id="app"></div>
+</div>
+<script src="quiz-data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CATS = [
+    ["tech", "Tech", "Devices and the networks we live on"],
+    ["nature", "Nature", "Animals, plants, and living systems"],
+    ["weather", "Weather", "Storms, skies, and how the air moves"],
+    ["film", "Filmmaking", "Cameras, cuts, and how movies are made"],
+    ["celebs", "Celebrities", "Public figures and the work they are known for"],
+    ["space", "Space & Astronomy", "Planets, stars, and the night sky"],
+    ["science", "Science", "How the physical world works"],
+    ["geo", "Geography", "Places and the shape of Earth"],
+    ["sports", "Sports", "Games, records, and how they are played"],
+    ["history", "History", "Events that still shape the present"]
+  ];
+  var BEST_KEY = "areas-sky-plans-quiz-best-v1";
+  var app = document.getElementById("app");
+  var phase = "welcome";
+  var category = null;
+  var bigCategory = null;
+  var round = "regular";
+  var index = 0;
+  var cycle = 1;
+  var card = null;
+  var picked = null;
+  var score = 0;
+  var cycleScore = 0;
+  var answered = 0;
+  var correct = 0;
+  var used = {};
+
+  function best() {
+    var n = Number(localStorage.getItem(BEST_KEY) || 0);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  function saveBest() {
+    var next = Math.max(best(), score);
+    localStorage.setItem(BEST_KEY, String(next));
+    return next;
+  }
+  function nameOf(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === id) return CATS[i][1];
+    return "";
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c];
+    });
+  }
+  function draw(cat, difficulty) {
+    var bank = window.AREASKY_QUESTIONS || [];
+    var pool = bank.filter(function (q) { return q.category === cat && q.difficulty === difficulty && !used[q.id]; });
+    if (!pool.length) {
+      bank.forEach(function (q) { if (q.category === cat && q.difficulty === difficulty) delete used[q.id]; });
+      pool = bank.filter(function (q) { return q.category === cat && q.difficulty === difficulty; });
+    }
+    if (!pool.length) return null;
+    var q = pool[Math.floor(Math.random() * pool.length)];
+    used[q.id] = 1;
+    var order = [0, 1, 2, 3];
+    for (var i = 3; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    return { q: q, choices: order.map(function (n) { return q.choices[n]; }), correctIndex: order.indexOf(q.answer) };
+  }
+  function begin(kind, cat, nextIndex) {
+    round = kind;
+    index = nextIndex || 0;
+    picked = null;
+    card = draw(cat, kind === "big" ? "big" : "regular");
+    phase = "play";
+    render();
+  }
+  function startGame() {
+    if (!category) return;
+    score = 0; cycleScore = 0; answered = 0; correct = 0; cycle = 1; bigCategory = null; used = {};
+    begin("regular", category, 0);
+  }
+  function choose(choice) {
+    if (!card || picked !== null) return;
+    picked = choice;
+    var hit = choice === card.correctIndex;
+    var pts = round === "big" ? 2 : 1;
+    if (hit) { score += pts; cycleScore += pts; correct += 1; }
+    answered += 1;
+    saveBest();
+    render();
+  }
+  function advance() {
+    if (!card || picked === null || !category) return;
+    var next = index + 1;
+    var total = round === "regular" ? 7 : 5;
+    if (round === "regular") {
+      if (next < total) return begin("regular", category, next);
+      round = "big"; bigCategory = null; card = null; picked = null; phase = "pick";
+      return render();
+    }
+    if (next < total && bigCategory) return begin("big", bigCategory, next);
+    phase = "results";
+    render();
+  }
+
+  function cats(selected, onPick) {
+    return '<div class="grid">' + CATS.map(function (c) {
+      return '<button type="button" class="cat' + (selected === c[0] ? " on" : "") + '" data-cat="' + c[0] + '"><span>' + esc(c[1]) + '<small>' + esc(c[2]) + '</small></span></button>';
+    }).join("") + "</div>";
+  }
+
+  function render() {
+    var html = "";
+    if (phase === "welcome") {
+      html = '<p class="eyebrow">Quiz</p><h1>Seven questions, then a harder round.</h1>' +
+        '<p class="intro">Pick a topic. Answer one question at a time. After seven, choose any category for the Big Quiz. Regular questions are 1 point. Big Quiz questions are 2.</p>' +
+        '<p class="best">Best score on this device <b>' + best() + '</b></p>' +
+        '<button class="primary" id="go" type="button">Choose a category</button>';
+    } else if (phase === "pick") {
+      var big = round === "big";
+      html = '<p class="eyebrow' + (big ? " big" : "") + '">' + (big ? "Big Quiz" : "Regular round") + '</p>' +
+        '<h1>' + (big ? "Pick a Big Quiz category" : "Pick a category") + '</h1>' +
+        '<p class="intro">' + (big ? "Five harder questions. A correct answer is worth 2 points." : "Seven questions, one at a time.") + '</p>' +
+        cats(big ? bigCategory : category) +
+        '<div class="row"><button class="primary" id="start" type="button"' + ((big ? !bigCategory : !category) ? " disabled" : "") + '>' + (big ? "Start Big Quiz" : "Start") + '</button>' +
+        (big ? '<button class="quiet" id="stop" type="button">Stop and see stats</button>' : "") + '</div>';
+    } else if (phase === "play" && card) {
+      var total = round === "regular" ? 7 : 5;
+      var letters = ["A", "B", "C", "D"];
+      var hit = picked !== null && picked === card.correctIndex;
+      html = '<div class="meta"><span>Cycle ' + cycle + ' · ' + (round === "big" ? "Big Quiz" : "Regular") + ' · ' + esc(nameOf(round === "big" ? bigCategory : category)) + '</span><span>Score <b>' + score + '</b> · ' + correct + ' of ' + answered + '</span></div>' +
+        '<p class="eyebrow' + (round === "big" ? " big" : "") + '">Question ' + (index + 1) + ' of ' + total + ' · ' + (round === "big" ? "2 points" : "1 point") + '</p>' +
+        '<progress max="' + total + '" value="' + (index + (picked !== null ? 1 : 0)) + '"></progress>' +
+        '<h1 class="q">' + esc(card.q.prompt) + '</h1><div class="grid" style="grid-template-columns:1fr">';
+      card.choices.forEach(function (choice, i) {
+        var cls = "answer";
+        if (picked !== null && i === card.correctIndex) cls += " ok";
+        else if (picked === i) cls += " bad";
+        html += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (picked !== null ? " disabled" : "") + '><span class="letter">' + letters[i] + '</span><span>' + esc(choice) + '</span></button>';
+      });
+      html += '</div>';
+      if (picked !== null) {
+        html += '<div class="note ' + (hit ? "ok" : "bad") + '"><strong>' + (hit ? "Correct" : "Not quite") + '</strong><p>' + esc(card.q.explain) + '</p></div>' +
+          '<div class="row"><button class="primary" id="next" type="button">' + (index + 1 === total ? (round === "regular" ? "Choose Big Quiz" : "See round results") : "Next question") + '</button></div>';
+      }
+      html += '<button class="quiet" id="stop" type="button">Stop and see final stats</button>';
+    } else if (phase === "results") {
+      var acc = answered ? Math.round(correct / answered * 100) : 0;
+      html = '<p class="eyebrow">Cycle ' + cycle + ' complete</p><h1>Big Quiz finished</h1>' +
+        '<p class="intro">This cycle added ' + cycleScore + ' points. Continue for seven more in the same category, then another Big Quiz.</p>' +
+        '<div class="stats"><div><b>' + score + '</b><span>Session</span></div><div><b>' + cycleScore + '</b><span>This cycle</span></div><div><b>' + correct + '/' + answered + '</b><span>Correct</span></div><div><b>' + acc + '%</b><span>Accuracy</span></div></div>' +
+        '<p class="best">Best saved <b>' + best() + '</b></p>' +
+        '<div class="row"><button class="primary" id="cont" type="button">Continue next cycle</button><button class="quiet" id="stop" type="button">Stop and see final stats</button></div>';
+    } else {
+      var acc2 = answered ? Math.round(correct / answered * 100) : 0;
+      html = '<p class="eyebrow big">' + (score > 0 && score >= best() ? "New best score" : "Session over") + '</p>' +
+        '<p class="score">' + score + '</p><p class="intro">points</p>' +
+        '<div class="stats"><div><b>' + answered + '</b><span>Questions</span></div><div><b>' + correct + '</b><span>Correct</span></div><div><b>' + acc2 + '%</b><span>Accuracy</span></div><div><b>' + cycle + '</b><span>Cycles</span></div></div>' +
+        '<p class="best">Best saved <b>' + best() + '</b></p>' +
+        '<div class="row"><button class="primary" id="again" type="button">Play again</button><a class="back" href="/">Back to weather</a></div>';
+    }
+    app.innerHTML = html;
+    wire();
+  }
+
+  function wire() {
+    var go = document.getElementById("go");
+    if (go) go.onclick = function () { phase = "pick"; round = "regular"; render(); };
+    app.querySelectorAll("[data-cat]").forEach(function (btn) {
+      btn.onclick = function () {
+        if (round === "big" && phase === "pick") bigCategory = btn.getAttribute("data-cat");
+        else category = btn.getAttribute("data-cat");
+        render();
+      };
+    });
+    var start = document.getElementById("start");
+    if (start) start.onclick = function () {
+      if (round === "big" && bigCategory) begin("big", bigCategory, 0);
+      else startGame();
+    };
+    app.querySelectorAll("[data-i]").forEach(function (btn) {
+      btn.onclick = function () { choose(Number(btn.getAttribute("data-i"))); };
+    });
+    var next = document.getElementById("next");
+    if (next) next.onclick = advance;
+    var stop = document.getElementById("stop");
+    if (stop) stop.onclick = function () { saveBest(); phase = "final"; render(); };
+    var cont = document.getElementById("cont");
+    if (cont) cont.onclick = function () { cycle += 1; cycleScore = 0; bigCategory = null; begin("regular", category, 0); };
+    var again = document.getElementById("again");
+    if (again) again.onclick = function () { category = null; round = "regular"; phase = "pick"; render(); };
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -5,7 +5,9 @@ A phone-app-style weather page for Raleigh, NC. It runs on one Cloudflare Worker
 ## What is in here
 
 - `public/` is the page (index.html), the phone-app files (manifest, icon, service worker).
-- `src/ai.js` securely connects AreaSky AI to Groq using live AreaSkyPlans data. The chat page is `public/ai.html` and is available at `/ai`.\n- `src/worker.js` routes requests. `src/ingest.js` takes sensor uploads. `src/latest.js` and `src/forecast.js` feed the page.
+- `public/quiz.html` is the quiz, at `/quiz`, linked from the weather page. Questions live in `public/quiz-data.js`. Regular questions are 1 point. Big Quiz questions are 2. The best score stays in the browser.
+- `src/ai.js` securely connects AreaSky AI to Groq using live AreaSkyPlans data. The chat page is `public/ai.html` and is available at `/ai`.
+- `src/worker.js` routes requests. `src/ingest.js` takes sensor uploads. `src/latest.js` and `src/forecast.js` feed the page.
 - `src/telegram.js` handles Telegram bot commands and subscriber messages; `src/alerts.js` sends scheduled weather alerts.
 - `wrangler.jsonc` is the Cloudflare config.
 
