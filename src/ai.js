@@ -28,13 +28,6 @@ export async function handleAI(request, env) {
     return json({ error: 'AreaSky AI is not configured yet. Add the AREASKY_GROQ_API_KEY secret in Cloudflare Worker settings.' }, 503);
   }
 
-  // Rate limit before any expensive work or Groq call.
-  const ip = clientIp(request);
-  const rl = await checkRateLimit(env, `rl:ai:${ip}`, AI_RATE_LIMIT, AI_RATE_WINDOW_SEC);
-  if (!rl.allowed) {
-    return rateLimitedResponse(rl.resetSeconds, 'AreaSky AI rate limit reached. Please wait a moment and try again.');
-  }
-
   let body;
   try {
     const raw = await request.text();
@@ -47,6 +40,14 @@ export async function handleAI(request, env) {
   const message = typeof body?.message === 'string' ? body.message.trim() : '';
   if (!message || message.length > 1200) {
     return json({ error: 'Your message must be between 1 and 1,200 characters.' }, 400);
+  }
+
+  // Rate limit only after the request is well-formed, before any expensive work or Groq call.
+  // Fail closed: if KV is down, do not open AI to unlimited abuse.
+  const ip = clientIp(request);
+  const rl = await checkRateLimit(env, `rl:ai:${ip}`, AI_RATE_LIMIT, AI_RATE_WINDOW_SEC, { failClosed: true });
+  if (!rl.allowed) {
+    return rateLimitedResponse(rl.resetSeconds, 'AreaSky AI rate limit reached. Please wait a moment and try again.');
   }
 
   // Do not forward browser-supplied conversation history or account/profile data to Groq.
