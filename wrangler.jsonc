@@ -7,6 +7,13 @@
   "keep_vars": true,
   "triggers": { "crons": ["*/15 * * * *"] },
   "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "area-sky-plans-auth",
+      "database_id": "d2f117ca-4994-44f9-a10a-9fac5a664306"
+    }
+  ],
   "kv_namespaces": [
     // No id on purpose: Wrangler creates the storage in your account on first deploy.
     { "binding": "WX" }
