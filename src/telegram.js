@@ -44,10 +44,11 @@ export async function sendToAll(env, text) {
 const HELP = `I'm the AreaSkyPlans bot. I send freeze warnings, rain-tomorrow heads-ups and a morning summary for Raleigh, NC.\n\nCommands:\n/now - the weather right now\n/f or /fahrenheit - show temperatures in °F\n/c or /celsius - show temperatures in °C\n/unit - show your current unit\n/stop - stop messages\n/help - this list`;
 
 export async function handleTelegramHook(request, env, token, nowTextFn) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN || token !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
-  if (request.method !== 'POST') return new Response('method not allowed', { status: 405 });
+  if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN) return new Response('not found', { status: 404 });
+  if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
+  if (token !== 'hook') return new Response('not found', { status: 404 });
   // Telegram echoes back the secret we gave it when we set the webhook (only possible with simple tokens)
-  if (/^[A-Za-z0-9_-]{1,256}$/.test(env.INGEST_TOKEN) && request.headers.get('x-telegram-bot-api-secret-token') !== env.INGEST_TOKEN) {
+  if (request.headers.get('x-telegram-bot-api-secret-token') !== env.INGEST_TOKEN) {
     return new Response('not found', { status: 404 });
   }
   const update = await request.json().catch(() => null);
@@ -96,12 +97,13 @@ export async function handleTelegramHook(request, env, token, nowTextFn) {
   return new Response('ok');
 }
 
-// Open this once in a browser: /api/telegram/setup/<INGEST_TOKEN>. It tells Telegram where to send messages.
-export async function handleTelegramSetup(request, env, token) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN || token !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
+// Register the Telegram webhook with POST /api/telegram/setup and x-telegram-setup-token.
+export async function handleTelegramSetup(request, env) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.INGEST_TOKEN) return new Response('not found', { status: 404 });
+  if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
+  if (request.headers.get('x-telegram-setup-token') !== env.INGEST_TOKEN) return new Response('not found', { status: 404 });
   const origin = new URL(request.url).origin.replace(/^http:/, 'https:');
-  const body = { url: `${origin}/api/telegram/hook/${encodeURIComponent(token)}`, allowed_updates: ['message'] };
-  if (/^[A-Za-z0-9_-]{1,256}$/.test(token)) body.secret_token = token;
+  const body = { url: `${origin}/api/telegram/hook`, allowed_updates: ['message'], secret_token: env.INGEST_TOKEN };
   const r = await tg(env, 'setWebhook', body);
   const j = await r.json().catch(() => ({}));
   return new Response(j.ok ? 'Done. The bot is connected. Anyone can now send /start to join.' : 'Telegram said no: ' + (j.description || r.status), {
