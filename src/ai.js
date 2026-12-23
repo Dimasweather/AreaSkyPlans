@@ -19,10 +19,8 @@ export async function handleAI(request, env) {
   const message = typeof body?.message === 'string' ? body.message.trim() : '';
   if (!message || message.length > 1200) return json({ error: 'Your message must be between 1 and 1,200 characters.' }, 400);
 
-  const rawHistory = Array.isArray(body.history) ? body.history.slice(-8) : [];
-  const history = rawHistory
-    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .map(m => ({ role: m.role, content: m.content.slice(0, 1200) }));
+  // Do not forward browser-supplied conversation history or account/profile data to Groq.
+  // The current message is intentionally sent to Groq so the AI can answer it.
 
   let forecast = null;
   try { forecast = await fetchForecast(env); } catch (e) { console.error('AI forecast context unavailable'); }
@@ -99,7 +97,7 @@ export async function handleAI(request, env) {
       headers: { 'Authorization': 'Bearer ' + env.AREASKY_GROQ_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: env.AREASKY_GROQ_MODEL || MODEL_DEFAULT,
-        messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: message }],
+        messages: [{ role: 'system', content: system }, { role: 'user', content: message }],
         max_completion_tokens: 700,
       }),
       signal: AbortSignal.timeout(25000),
