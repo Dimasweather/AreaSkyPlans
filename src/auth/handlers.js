@@ -16,6 +16,7 @@ import {
 } from './session.js';
 import { randomToken, sha256Hex } from './cryptoUtil.js';
 import { securityLog } from './securityLog.js';
+import { sendPasswordResetEmail } from './email.js';
 
 const MAX_BODY = 8000;
 
@@ -270,7 +271,7 @@ export async function handlePasswordResetRequest(request, env) {
 
   if (!email) return generic;
 
-  const user = await env.DB.prepare('SELECT id FROM users WHERE email_normalized = ?').bind(email).first();
+  const user = await env.DB.prepare('SELECT id, email_display, username FROM users WHERE email_normalized = ?').bind(email).first();
   if (!user) {
     securityLog('auth.reset.request_unknown', {});
     return generic;
@@ -292,7 +293,20 @@ export async function handlePasswordResetRequest(request, env) {
 
   securityLog('auth.reset.request_ok', { userId: user.id });
 
-  // Debug only: log a non-secret marker. NEVER put the raw reset token in API JSON.
+  const origin = new URL(request.url).origin;
+  const resetUrl = `${origin}/reset?token=${encodeURIComponent(raw)}`;
+
+  const mail = await sendPasswordResetEmail(env, {
+    to: user.email_display || email,
+    resetUrl,
+    username: user.username,
+  });
+  if (!mail.ok) {
+    securityLog('auth.reset.email_fail', { reason: mail.reason || 'unknown' });
+  } else {
+    securityLog('auth.reset.email_ok', {});
+  }
+
   if (env.AUTH_RESET_DEBUG === '1') {
     console.log(JSON.stringify({
       ts: new Date().toISOString(),
@@ -300,6 +314,7 @@ export async function handlePasswordResetRequest(request, env) {
       userId: user.id,
       expiresAt: expires,
       tokenFingerprint: id.slice(0, 8),
+      emailOk: !!mail.ok,
     }));
   }
 
