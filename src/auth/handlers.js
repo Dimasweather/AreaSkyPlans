@@ -53,7 +53,7 @@ function requireDb(env) {
 
 function isUniqueConstraintError(err) {
   const msg = String(err?.message || err || '').toLowerCase();
-  return msg.includes('unique') || msg.includes('constraint');
+  return msg.includes('unique') || msg.includes('constraint failed');
 }
 
 export async function handleSignup(request, env) {
@@ -292,12 +292,15 @@ export async function handlePasswordResetRequest(request, env) {
 
   securityLog('auth.reset.request_ok', { userId: user.id });
 
+  // Debug only: log a non-secret marker. NEVER put the raw reset token in API JSON.
   if (env.AUTH_RESET_DEBUG === '1') {
-    return json({
-      ok: true,
-      message: 'If an account exists for that email, password reset instructions have been prepared.',
-      debugResetPath: `/reset?token=${raw}`,
-    });
+    console.log(JSON.stringify({
+      ts: new Date().toISOString(),
+      event: 'auth.reset.debug_issued',
+      userId: user.id,
+      expiresAt: expires,
+      tokenFingerprint: id.slice(0, 8),
+    }));
   }
 
   return generic;
