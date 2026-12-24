@@ -25,9 +25,10 @@ export async function handleIngest(request, env, token) {
   if (!env.WX) return new Response('storage not set up', { status: 500 });
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405, headers: { Allow: 'POST' } });
 
-  // Fail open on KV rate-limit errors so a storage blip does not brick the gateway.
+  // Fail closed: token is already verified. If KV rate-limit storage is unavailable, reject
+  // rather than allowing unlimited uploads (gateway retries; free-tier KV abuse is worse).
   const ip = clientIp(request);
-  const rl = await checkRateLimit(env, `rl:ingest:${ip}`, INGEST_RATE_LIMIT, INGEST_RATE_WINDOW_SEC, { failClosed: false });
+  const rl = await checkRateLimit(env, `rl:ingest:${ip}`, INGEST_RATE_LIMIT, INGEST_RATE_WINDOW_SEC, { failClosed: true });
   if (!rl.allowed) {
     return rateLimitedPlain(rl.resetSeconds, 'rate limit exceeded');
   }
