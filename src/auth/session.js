@@ -6,15 +6,35 @@ export const SESSION_COOKIE = 'asp_session';
 export const SESSION_TTL_SEC = 60 * 60 * 24 * 14; // 14 days
 const COOKIE_PATH = '/';
 
+/**
+ * Decide whether Set-Cookie must include Secure.
+ * On Cloudflare Workers, request.url reflects the scheme the edge used for this request
+ * (https for *.workers.dev and HTTPS custom hostnames). Also honor CF-Visitor.scheme.
+ * Do not infer HTTPS from CF-Connecting-IP (IP presence ≠ TLS).
+ * Do not trust client-controlled X-Forwarded-Proto alone when CF-Visitor is absent.
+ */
 function isHttps(request) {
-  const url = new URL(request.url);
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return false;
+  }
   if (url.protocol === 'https:') return true;
-  // Local wrangler dev over http only
+  // Local wrangler / miniflare over plain HTTP
   if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return false;
-  // Cloudflare edge / production: always treat as HTTPS (do not trust client-spoofable proto alone)
-  if (request.headers.get('CF-Connecting-IP')) return true;
-  const proto = (request.headers.get('x-forwarded-proto') || '').split(',')[0].trim();
-  return proto === 'https';
+  // Cloudflare edge adds cf-visitor: {"scheme":"http"} or {"scheme":"https"}
+  const visitor = request.headers.get('cf-visitor');
+  if (visitor) {
+    try {
+      const parsed = JSON.parse(visitor);
+      if (parsed && parsed.scheme === 'https') return true;
+      if (parsed && parsed.scheme === 'http') return false;
+    } catch {
+      /* ignore malformed */
+    }
+  }
+  return false;
 }
 
 export function parseCookies(request) {
@@ -29,7 +49,6 @@ export function parseCookies(request) {
     try {
       out[k] = decodeURIComponent(raw);
     } catch {
-      // Malformed % sequences — keep raw value rather than throwing
       out[k] = raw;
     }
   }
