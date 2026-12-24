@@ -20,8 +20,14 @@ export function parseCookies(request) {
     const idx = part.indexOf('=');
     if (idx < 0) continue;
     const k = part.slice(0, idx).trim();
-    const v = part.slice(idx + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
+    if (!k) continue;
+    const raw = part.slice(idx + 1).trim();
+    try {
+      out[k] = decodeURIComponent(raw);
+    } catch {
+      // Malformed % sequences — keep raw value rather than throwing
+      out[k] = raw;
+    }
   }
   return out;
 }

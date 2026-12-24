@@ -1,12 +1,12 @@
 -- Area Sky Plans auth schema (D1 binding: DB)
 -- Run: npx wrangler d1 migrations apply area-sky-plans-auth --remote
--- (or --local for local testing)
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY NOT NULL,
   email_normalized TEXT NOT NULL UNIQUE,
   email_display TEXT NOT NULL,
-  username TEXT NOT NULL UNIQUE,
+  username TEXT NOT NULL,
+  username_normalized TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   password_salt TEXT NOT NULL,
   password_algo TEXT NOT NULL DEFAULT 'pbkdf2-sha256',
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email_normalized);
-CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+CREATE INDEX IF NOT EXISTS idx_users_username_norm ON users(username_normalized);
 
 CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY NOT NULL,
