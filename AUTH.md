@@ -14,6 +14,7 @@ Branch: `auth-system`
 - Rate limits: signup 5/hour, login 10/15min, reset 5/hour (fail-closed)
 - Security logs: JSON lines without passwords/tokens (for future Splunk)
 - Groq / AI path unchanged — still no account data in prompts
+- Password-reset email via **Resend** (`src/auth/email.js`)
 
 ## Before deploy
 
@@ -21,11 +22,10 @@ Branch: `auth-system`
    ```bash
    git checkout auth-system
    git checkout main -- public/index.html
-   # optional: add Log in link; Worker also injects it if missing
    git add public/index.html && git commit -m "Restore weather index.html from main"
    git push origin auth-system
    ```
-   The Worker **refuses to serve a stub** homepage (503) so a bad deploy fails closed.
+   The Worker **refuses to serve a stub** homepage (503) so a bad deploy fails closed. Log in / Account is injected when missing.
 
 2. Apply the D1 migration (existing database `area-sky-plans-auth`, binding `DB`):
    ```bash
@@ -36,6 +36,14 @@ Branch: `auth-system`
 
 4. Deploy the Worker when you are ready (not done by this branch alone).
 
-## Password reset email
+## Password-reset email (Resend)
 
-Tokens are stored hashed in D1. Outbound email is not wired yet (no paid mail provider). Production should send a link to `/reset?token=...` via your chosen mail path; until then resets cannot complete for end users without a manual/admin path.
+1. Create a free [Resend](https://resend.com) account and API key.
+2. Set Worker secrets (do **not** put these in source or the frontend):
+   ```bash
+   npx wrangler secret put RESEND_API_KEY
+   ```
+3. Optional vars:
+   - `RESEND_FROM_EMAIL` — e.g. `AreaSkyPlans <noreply@yourdomain.com>` (must be a verified domain in Resend; default uses Resend onboarding sender for testing).
+4. Reset tokens remain **SHA-256 hashed** in D1, **one-hour** TTL, **single-use**. Email body contains only the reset link (opaque token) and a greeting — never passwords, session cookies, or hashes.
+5. API responses for reset request are always the same whether the account exists or mail fails (no enumeration).
