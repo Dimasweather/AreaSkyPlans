@@ -56,5 +56,8 @@ Expect `ok`. A wrong token gives 404. Then reload the page and the Live chip sho
 
 - KV free tier allows about 1,000 writes a day. The Worker saves at most one reading per 5 minutes (about 288 a day) and keeps 24 hours of history.
 - The page refreshes every 5 minutes.
-- No sign-ups, no email collection, no ads in version 1.
+- Account signup and login are available at `/signup` and `/login`. Passwords are hashed server-side; session cookies are HttpOnly.
+- Password reset email is sent through Brevo. Add `BREVO_API_KEY` as a Worker secret, and set `BREVO_FROM_EMAIL` to an email address verified as a sender in Brevo. `BREVO_FROM_NAME` is optional and defaults to `AreaSkyPlans`.
+- Keep all provider keys in Cloudflare Worker secrets; never commit them to GitHub or place them in browser code.
+- No ads in version 1.
 \n## AreaSky AI\n\nThe AI chat is available at `/ai` and from the **Ask AI** link on the weather page. It sends the current Raleigh NWS forecast and available home-station readings to Groq from the Worker. The Groq key stays server-side in Cloudflare. The AI is instructed to use only AreaSkyPlans weather data, never invent missing values, and distinguish measurements, forecasts, and recommendations. Chat history stays in the browser tab and is not saved to the Worker. Add the `AREASKY_GROQ_API_KEY` secret before using it.\n
