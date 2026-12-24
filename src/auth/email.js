@@ -1,15 +1,14 @@
 /**
- * Transactional email via Brevo.
- * Configure BREVO_API_KEY and BREVO_FROM_EMAIL as Worker secrets/vars.
- * BREVO_FROM_EMAIL must be a sender address verified in Brevo.
+ * Transactional password-reset email via Resend.
+ * Configure RESEND_API_KEY as a Worker secret and RESEND_FROM_EMAIL
+ * as a Worker variable using a sender address Resend has authorized.
  */
 
-const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
+const RESEND_URL = 'https://api.resend.com/emails';
 
 export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
-  const apiKey = env.BREVO_API_KEY;
-  const fromEmail = (env.BREVO_FROM_EMAIL || '').trim();
-  const fromName = (env.BREVO_FROM_NAME || 'AreaSkyPlans').trim();
+  const apiKey = env.RESEND_API_KEY;
+  const fromEmail = (env.RESEND_FROM_EMAIL || '').trim();
 
   if (!apiKey || typeof apiKey !== 'string' || !apiKey.trim() || !fromEmail) {
     return { ok: false, reason: 'not_configured' };
@@ -17,7 +16,7 @@ export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
 
   const safeName = typeof username === 'string' && username.trim() ? username.trim() : 'there';
   const subject = 'Reset your AreaSkyPlans password';
-  const textContent = [
+  const text = [
     `Hi ${safeName},`,
     '',
     'We received a request to reset your AreaSkyPlans password.',
@@ -27,9 +26,9 @@ export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
     'If you did not request this, you can ignore this email. Your password will stay the same.',
     '',
     '— AreaSkyPlans',
-  ].join('\n');
+  ].join('\\n');
 
-  const htmlContent = `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#14201b">
+  const html = `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#14201b">
 <p>Hi ${escapeHtml(safeName)},</p>
 <p>We received a request to reset your AreaSkyPlans password.</p>
 <p><a href="${escapeHtml(resetUrl)}">Reset your password</a> (link expires in one hour).</p>
@@ -39,19 +38,18 @@ export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
 
   let response;
   try {
-    response = await fetch(BREVO_URL, {
+    response = await fetch(RESEND_URL, {
       method: 'POST',
       headers: {
-        'api-key': apiKey,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        Accept: 'application/json',
       },
       body: JSON.stringify({
-        sender: { name: fromName, email: fromEmail },
-        to: [{ email: to }],
+        from: fromEmail,
+        to: [to],
         subject,
-        textContent,
-        htmlContent,
+        text,
+        html,
       }),
     });
   } catch {
