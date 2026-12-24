@@ -11,6 +11,7 @@ import { handleTelegramHook, handleTelegramSetup } from './telegram.js';
 import { runAlerts, describeNow } from './alerts.js';
 import { handleAI } from './ai.js';
 import { withSecurityHeaders } from './security.js';
+import { getHomeHtml } from './homeHtml.js';
 import {
   handleSignup,
   handleLogin,
@@ -86,13 +87,20 @@ async function route(request, env) {
 
 /** Serve static assets; inject Log in / Account nav on the weather home HTML. */
 async function serveAsset(request, env) {
-  const response = await env.ASSETS.fetch(request);
   const path = new URL(request.url).pathname;
   const isHome = path === '/' || path === '/index.html' || path === '';
-  const ct = (response.headers.get('content-type') || '').toLowerCase();
-  if (!isHome || !ct.includes('text/html') || !response.ok) return response;
+  const response = await env.ASSETS.fetch(request);
+  if (!isHome) return response;
 
-  let html = await response.text();
+  const ct = (response.headers.get('content-type') || '').toLowerCase();
+  let html = '';
+  if (response.ok && ct.includes('text/html')) {
+    html = await response.text();
+  }
+  // If public/index.html is still a stub, serve the embedded full page.
+  if (!html.includes('id="temp"') || html.length < 5000) {
+    html = getHomeHtml();
+  }
   if (!html.includes('id="nav-auth"') && html.includes('href="/ai">Ask AI</a>')) {
     html = html.replace(
       'href="/ai">Ask AI</a>',
@@ -105,7 +113,11 @@ async function serveAsset(request, env) {
       `<script>(function(){var a=document.getElementById('nav-auth');if(!a)return;fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(d&&d.authenticated){a.href='/account';a.textContent='Account';}}).catch(function(){});})();</script></body>`,
     );
   }
-  const headers = new Headers(response.headers);
-  headers.delete('content-length');
-  return new Response(html, { status: response.status, statusText: response.statusText, headers });
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-cache',
+    },
+  });
 }
