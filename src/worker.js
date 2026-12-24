@@ -81,5 +81,31 @@ async function route(request, env) {
   }
   if (path === '/api/telegram/setup') return handleTelegramSetup(request, env);
   if (path.startsWith('/api/')) return new Response('not found', { status: 404 });
-  return env.ASSETS.fetch(request);
+  return serveAsset(request, env);
+}
+
+/** Serve static assets; inject Log in / Account nav on the weather home HTML. */
+async function serveAsset(request, env) {
+  const response = await env.ASSETS.fetch(request);
+  const path = new URL(request.url).pathname;
+  const isHome = path === '/' || path === '/index.html' || path === '';
+  const ct = (response.headers.get('content-type') || '').toLowerCase();
+  if (!isHome || !ct.includes('text/html') || !response.ok) return response;
+
+  let html = await response.text();
+  if (!html.includes('id="nav-auth"') && html.includes('href="/ai">Ask AI</a>')) {
+    html = html.replace(
+      'href="/ai">Ask AI</a>',
+      'href="/ai">Ask AI</a><a class="ai-link" href="/login" id="nav-auth">Log in</a>',
+    );
+  }
+  if (!html.includes("getElementById('nav-auth')") && html.includes('</body>')) {
+    html = html.replace(
+      '</body>',
+      `<script>(function(){var a=document.getElementById('nav-auth');if(!a)return;fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(d&&d.authenticated){a.href='/account';a.textContent='Account';}}).catch(function(){});})();</script></body>`,
+    );
+  }
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  return new Response(html, { status: response.status, statusText: response.statusText, headers });
 }
