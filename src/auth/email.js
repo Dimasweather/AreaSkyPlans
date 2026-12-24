@@ -1,14 +1,14 @@
 /**
- * Transactional password-reset email via Resend.
- * Configure RESEND_API_KEY as a Worker secret and RESEND_FROM_EMAIL
- * as a Worker variable using a sender address Resend has authorized.
+ * Transactional password-reset email via Brevo.
+ * Configure BREVO_API_KEY as a Worker secret and BREVO_FROM_EMAIL
+ * as a Worker variable using a sender address verified in Brevo.
  */
 
-const RESEND_URL = 'https://api.resend.com/emails';
+const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 
 export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
-  const apiKey = env.RESEND_API_KEY;
-  const fromEmail = (env.RESEND_FROM_EMAIL || '').trim();
+  const apiKey = env.BREVO_API_KEY;
+  const fromEmail = (env.BREVO_FROM_EMAIL || '').trim();
 
   if (!apiKey || typeof apiKey !== 'string' || !apiKey.trim() || !fromEmail) {
     return { ok: false, reason: 'not_configured' };
@@ -26,7 +26,7 @@ export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
     'If you did not request this, you can ignore this email. Your password will stay the same.',
     '',
     '— AreaSkyPlans',
-  ].join('\n');
+  ].join('\\n');
 
   const html = `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#14201b">
 <p>Hi ${escapeHtml(safeName)},</p>
@@ -38,18 +38,19 @@ export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
 
   let response;
   try {
-    response = await fetch(RESEND_URL, {
+    response = await fetch(BREVO_URL, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        'api-key': apiKey,
+        'accept': 'application/json',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: fromEmail,
-        to: [to],
+        sender: { name: 'AreaSkyPlans', email: fromEmail },
+        to: [{ email: to }],
         subject,
-        text,
-        html,
+        textContent: text,
+        htmlContent: html,
       }),
     });
   } catch {
