@@ -26,7 +26,7 @@ export async function sendPasswordResetEmail(env, { to, resetUrl, username }) {
     'If you did not request this, you can ignore this email. Your password will stay the same.',
     '',
     '— AreaSkyPlans',
-  ].join('\\n');
+  ].join('\n');
 
   const html = `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#14201b">
 <p>Hi ${escapeHtml(safeName)},</p>
