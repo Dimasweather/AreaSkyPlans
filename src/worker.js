@@ -6,7 +6,6 @@ import { handleTelegramHook, handleTelegramSetup } from './telegram.js';
 import { runAlerts, describeNow } from './alerts.js';
 import { handleAI } from './ai.js';
 import { withSecurityHeaders } from './security.js';
-import { getEmbeddedHomePage } from './homePage.js';
 import {
   handleSignup,
   handleLogin,
@@ -90,9 +89,15 @@ async function serveAsset(request, env) {
   if (!response.ok || !ct.includes('text/html')) return response;
 
   let html = await response.text();
-  // If public/index.html is a stub, serve the embedded full page (no external fetch).
+  // Fail closed: never serve the stub as the weather homepage.
   if (!html.includes('id="temp"') || html.length < 5000) {
-    html = getEmbeddedHomePage();
+    return new Response(
+      'Weather page is missing from this deploy. Restore public/index.html from main and redeploy.',
+      {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+      },
+    );
   }
   if (!html.includes('id="nav-auth"') && html.includes('href="/ai">Ask AI</a>')) {
     html = html.replace(
