@@ -1,9 +1,4 @@
 // AreaSkyPlans: one Cloudflare Worker that serves the web page (from /public) and the small API.
-//   GET  /api/forecast        weather.gov forecast + alerts for Raleigh
-//   GET  /api/latest          newest station reading + 24 h history
-//   POST /api/ingest/<secret> the Ecowitt gateway uploads here
-//   POST /api/ai              AreaSky AI (rate-limited)
-//   /api/auth/*               signup, login, logout, session, password reset
 import { handleForecast } from './forecast.js';
 import { handleLatest } from './latest.js';
 import { handleIngest } from './ingest.js';
@@ -11,6 +6,7 @@ import { handleTelegramHook, handleTelegramSetup } from './telegram.js';
 import { runAlerts, describeNow } from './alerts.js';
 import { handleAI } from './ai.js';
 import { withSecurityHeaders } from './security.js';
+import { getEmbeddedHomePage } from './homePage.js';
 import {
   handleSignup,
   handleLogin,
@@ -84,7 +80,6 @@ async function route(request, env) {
   return serveAsset(request, env);
 }
 
-/** Serve static assets; inject Log in / Account nav on the weather home HTML if missing. */
 async function serveAsset(request, env) {
   const path = new URL(request.url).pathname;
   const isHome = path === '/' || path === '/index.html' || path === '';
@@ -95,15 +90,9 @@ async function serveAsset(request, env) {
   if (!response.ok || !ct.includes('text/html')) return response;
 
   let html = await response.text();
-  // Guard: never serve a broken stub as the homepage
+  // If public/index.html is a stub, use the embedded full page (no external fetch).
   if (!html.includes('id="temp"') || html.length < 5000) {
-    return new Response(
-      'Weather page is missing from this deploy. Restore public/index.html from main and redeploy.',
-      {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
-      },
-    );
+    html = getEmbeddedHomePage();
   }
   if (!html.includes('id="nav-auth"') && html.includes('href="/ai">Ask AI</a>')) {
     html = html.replace(
