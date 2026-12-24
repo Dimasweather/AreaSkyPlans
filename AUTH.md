@@ -17,22 +17,25 @@ Branch: `auth-system`
 
 ## Before deploy
 
-1. **Restore `public/index.html` from `main`** if it is still a stub on this branch:
+1. **`public/index.html` must be the full weather page** (not a stub). If it is still a stub:
    ```bash
+   git checkout auth-system
    git checkout main -- public/index.html
+   # optional: add Log in link; Worker also injects it if missing
    git add public/index.html && git commit -m "Restore weather index.html from main"
+   git push origin auth-system
    ```
-   The Worker injects the **Log in / Account** control into the home HTML at runtime, so the static file does not need the link baked in.
+   The Worker **refuses to serve a stub** homepage (503) so a bad deploy fails closed.
 
 2. Apply the D1 migration (existing database `area-sky-plans-auth`, binding `DB`):
    ```bash
    npx wrangler d1 migrations apply area-sky-plans-auth --remote
    ```
 
-3. Optional for local reset testing only: set Worker var `AUTH_RESET_DEBUG=1` so reset responses include a `debugResetPath`. **Turn this off in production.**
+3. Optional for local reset testing only: set Worker var `AUTH_RESET_DEBUG=1` to emit a **fingerprint** log line (not the raw token). **Never put reset tokens in API JSON.** Turn debug off in production.
 
 4. Deploy the Worker when you are ready (not done by this branch alone).
 
 ## Password reset email
 
-Tokens are stored hashed in D1. Outbound email is not wired yet (no paid mail provider). Production should send a link to `/reset?token=...` via your chosen mail path; until then use debug mode only in non-production.
+Tokens are stored hashed in D1. Outbound email is not wired yet (no paid mail provider). Production should send a link to `/reset?token=...` via your chosen mail path; until then resets cannot complete for end users without a manual/admin path.
