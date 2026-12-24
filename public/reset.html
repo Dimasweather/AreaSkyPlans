@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset password · AreaSkyPlans</title>
+<meta name="description" content="Reset your AreaSkyPlans password">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="auth-common.css">
+</head>
+<body>
+<div class="shell">
+  <header>
+    <a class="brand" href="/">AreaSkyPlans</a>
+    <a class="back" href="/login">← Log in</a>
+  </header>
+  <div class="eyebrow">Account</div>
+  <h1 id="title">Reset password</h1>
+  <p class="lead" id="lead">Enter your account email. For privacy, we always show the same confirmation message.</p>
+  <div id="msg" class="msg" hidden></div>
+
+  <form class="card" id="request-form" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+    </div>
+    <div class="actions">
+      <button class="primary" type="submit" id="request-submit">Send reset</button>
+    </div>
+  </form>
+
+  <form class="card" id="confirm-form" novalidate hidden>
+    <div class="field">
+      <label for="password">New password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+      <p class="hint">At least 10 characters, with upper, lower, and a number.</p>
+    </div>
+    <div class="field">
+      <label for="confirm">Confirm new password</label>
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+    </div>
+    <div class="actions">
+      <button class="primary" type="submit" id="confirm-submit">Update password</button>
+    </div>
+  </form>
+
+  <p class="footer-links"><a href="/login">Back to log in</a></p>
+</div>
+<script type="module">
+import { api, showMsg } from './auth-client.js';
+
+const params = new URLSearchParams(location.search);
+const token = params.get('token') || '';
+const msg = document.getElementById('msg');
+const requestForm = document.getElementById('request-form');
+const confirmForm = document.getElementById('confirm-form');
+
+if (token) {
+  document.getElementById('title').textContent = 'Choose a new password';
+  document.getElementById('lead').textContent = 'Set a strong password for your AreaSkyPlans account.';
+  requestForm.hidden = true;
+  confirmForm.hidden = false;
+}
+
+requestForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('request-submit');
+  btn.disabled = true;
+  showMsg(msg, '', '');
+  const { data } = await api('/api/auth/password-reset/request', {
+    method: 'POST',
+    body: { email: document.getElementById('email').value },
+  });
+  btn.disabled = false;
+  showMsg(msg, data?.message || 'If an account exists for that email, password reset instructions have been prepared.', 'ok');
+  if (data?.debugResetPath) {
+    showMsg(msg, (data.message || '') + ' Debug link: ' + data.debugResetPath, 'ok');
+  }
+});
+
+confirmForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('confirm-submit');
+  btn.disabled = true;
+  showMsg(msg, '', '');
+  const { ok, data } = await api('/api/auth/password-reset/confirm', {
+    method: 'POST',
+    body: {
+      token,
+      password: document.getElementById('password').value,
+      confirmPassword: document.getElementById('confirm').value,
+    },
+  });
+  btn.disabled = false;
+  if (ok) {
+    showMsg(msg, data?.message || 'Password updated.', 'ok');
+    setTimeout(() => { location.href = '/login'; }, 1200);
+    return;
+  }
+  showMsg(msg, data?.error || 'Could not update password.', 'error');
+});
+</script>
+</body>
+</html>

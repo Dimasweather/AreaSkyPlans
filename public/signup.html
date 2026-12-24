@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign up · AreaSkyPlans</title>
+<meta name="description" content="Create an AreaSkyPlans account">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="auth-common.css">
+</head>
+<body>
+<div class="shell">
+  <header>
+    <a class="brand" href="/">AreaSkyPlans</a>
+    <a class="back" href="/">← Weather</a>
+  </header>
+  <div class="eyebrow">Account</div>
+  <h1>Create account</h1>
+  <p class="lead">Save your place on AreaSkyPlans. Weather stays public; your password stays private.</p>
+  <div id="msg" class="msg" hidden></div>
+  <form class="card" id="form" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+    </div>
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]*">
+      <p class="hint">3–32 characters. Letters, numbers, dots, underscores, hyphens.</p>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+      <p class="hint">At least 10 characters, with upper, lower, and a number.</p>
+    </div>
+    <div class="field">
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+    </div>
+    <div class="actions">
+      <button class="primary" type="submit" id="submit">Sign up</button>
+    </div>
+  </form>
+  <p class="footer-links">Already have an account? <a href="/login">Log in</a></p>
+</div>
+<script type="module">
+import { api, showMsg, currentSession } from './auth-client.js';
+
+const msg = document.getElementById('msg');
+const form = document.getElementById('form');
+const submit = document.getElementById('submit');
+
+const existing = await currentSession();
+if (existing) location.replace('/account');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showMsg(msg, '', '');
+  submit.disabled = true;
+  const { ok, status, data } = await api('/api/auth/signup', {
+    method: 'POST',
+    body: {
+      email: document.getElementById('email').value,
+      username: document.getElementById('username').value,
+      password: document.getElementById('password').value,
+      confirmPassword: document.getElementById('confirm').value,
+    },
+  });
+  submit.disabled = false;
+  if (ok) {
+    location.href = '/account';
+    return;
+  }
+  showMsg(msg, data?.error || (status === 429 ? 'Too many attempts. Try again later.' : 'Could not sign up.'), 'error');
+});
+</script>
+</body>
+</html>

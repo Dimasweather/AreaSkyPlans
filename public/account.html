@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account · AreaSkyPlans</title>
+<meta name="description" content="Your AreaSkyPlans account">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="auth-common.css">
+</head>
+<body>
+<div class="shell">
+  <header>
+    <a class="brand" href="/">AreaSkyPlans</a>
+    <a class="back" href="/">← Weather</a>
+  </header>
+  <div class="eyebrow">Account</div>
+  <h1>Your profile</h1>
+  <p class="lead">Signed-in details for AreaSkyPlans. Passwords and sessions never go to AreaSky AI.</p>
+  <div id="msg" class="msg" hidden></div>
+  <div class="card" id="profile" hidden>
+    <div class="profile-row"><span>Username</span><strong id="username">—</strong></div>
+    <div class="profile-row"><span>Email</span><strong id="email">—</strong></div>
+    <div class="profile-row"><span>Member since</span><strong id="since">—</strong></div>
+    <div class="actions" style="margin-top:20px">
+      <button class="secondary" type="button" id="logout">Log out</button>
+      <a class="secondary" href="/">Back to weather</a>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { api, showMsg, currentSession } from './auth-client.js';
+
+const msg = document.getElementById('msg');
+const profile = document.getElementById('profile');
+const session = await currentSession();
+if (!session) {
+  location.replace('/login');
+} else {
+  document.getElementById('username').textContent = session.user.username;
+  document.getElementById('email').textContent = session.user.email;
+  const d = new Date((session.user.createdAt || 0) * 1000);
+  document.getElementById('since').textContent = Number.isFinite(d.getTime())
+    ? d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+    : '—';
+  profile.hidden = false;
+  window.__csrf = session.csrf;
+}
+
+document.getElementById('logout').addEventListener('click', async () => {
+  const btn = document.getElementById('logout');
+  btn.disabled = true;
+  const { ok, data } = await api('/api/auth/logout', {
+    method: 'POST',
+    body: { csrf: window.__csrf },
+    csrf: window.__csrf,
+  });
+  if (ok) {
+    location.href = '/';
+    return;
+  }
+  btn.disabled = false;
+  showMsg(msg, data?.error || 'Could not log out.', 'error');
+});
+</script>
+</body>
+</html>
