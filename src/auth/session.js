@@ -9,6 +9,10 @@ const COOKIE_PATH = '/';
 function isHttps(request) {
   const url = new URL(request.url);
   if (url.protocol === 'https:') return true;
+  // Local wrangler dev over http only
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return false;
+  // Cloudflare edge / production: always treat as HTTPS (do not trust client-spoofable proto alone)
+  if (request.headers.get('CF-Connecting-IP')) return true;
   const proto = (request.headers.get('x-forwarded-proto') || '').split(',')[0].trim();
   return proto === 'https';
 }

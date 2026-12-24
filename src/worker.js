@@ -84,7 +84,7 @@ async function route(request, env) {
   return serveAsset(request, env);
 }
 
-/** Serve static assets; inject Log in / Account nav on the weather home HTML. */
+/** Serve static assets; inject Log in / Account nav on the weather home HTML if missing. */
 async function serveAsset(request, env) {
   const path = new URL(request.url).pathname;
   const isHome = path === '/' || path === '/index.html' || path === '';
@@ -92,27 +92,18 @@ async function serveAsset(request, env) {
   if (!isHome) return response;
 
   const ct = (response.headers.get('content-type') || '').toLowerCase();
-  let html = '';
-  if (response.ok && ct.includes('text/html')) {
-    html = await response.text();
-  }
-  // If public/index.html is still a stub, load the last known-good page from main.
+  if (!response.ok || !ct.includes('text/html')) return response;
+
+  let html = await response.text();
+  // Guard: never serve a broken stub as the homepage
   if (!html.includes('id="temp"') || html.length < 5000) {
-    try {
-      const upstream = await fetch(
-        'https://raw.githubusercontent.com/Dimasweather/AreaSkyPlans/main/public/index.html',
-        { cf: { cacheTtl: 300, cacheEverything: true } },
-      );
-      if (upstream.ok) html = await upstream.text();
-    } catch (e) {
-      console.error('Home HTML fallback failed');
-    }
-  }
-  if (!html.includes('id="temp"')) {
-    return new Response('Weather page is temporarily unavailable. Try /login or redeploy with public/index.html from main.', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
-    });
+    return new Response(
+      'Weather page is missing from this deploy. Restore public/index.html from main and redeploy.',
+      {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+      },
+    );
   }
   if (!html.includes('id="nav-auth"') && html.includes('href="/ai">Ask AI</a>')) {
     html = html.replace(
@@ -126,11 +117,8 @@ async function serveAsset(request, env) {
       `<script>(function(){var a=document.getElementById('nav-auth');if(!a)return;fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(d&&d.authenticated){a.href='/account';a.textContent='Account';}}).catch(function(){});})();</script></body>`,
     );
   }
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-cache',
-    },
-  });
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  return new Response(html, { status: response.status, statusText: response.statusText, headers });
 }
