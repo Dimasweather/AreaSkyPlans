@@ -3,6 +3,7 @@
 //   GET  /api/latest          newest station reading + 24 h history
 //   POST /api/ingest/<secret> the Ecowitt gateway uploads here
 //   POST /api/ai              AreaSky AI (rate-limited)
+//   /api/auth/*               signup, login, logout, session, password reset
 import { handleForecast } from './forecast.js';
 import { handleLatest } from './latest.js';
 import { handleIngest } from './ingest.js';
@@ -10,6 +11,14 @@ import { handleTelegramHook, handleTelegramSetup } from './telegram.js';
 import { runAlerts, describeNow } from './alerts.js';
 import { handleAI } from './ai.js';
 import { withSecurityHeaders } from './security.js';
+import {
+  handleSignup,
+  handleLogin,
+  handleLogout,
+  handleMe,
+  handlePasswordResetRequest,
+  handlePasswordResetConfirm,
+} from './auth/handlers.js';
 
 export default {
   async fetch(request, env) {
@@ -25,7 +34,6 @@ export default {
     }
   },
 
-  // Cron Trigger (every 15 minutes): freeze, rain-tomorrow, morning summary and station-quiet alerts on Telegram.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runAlerts(env).catch((error) => {
       console.error('Scheduled weather alerts failed:', error);
@@ -38,11 +46,29 @@ async function route(request, env) {
 
   if (path === '/api/forecast') return handleForecast(env);
   if (path === '/api/ai') return handleAI(request, env);
+  if (path === '/api/auth/signup') return handleSignup(request, env);
+  if (path === '/api/auth/login') return handleLogin(request, env);
+  if (path === '/api/auth/logout') return handleLogout(request, env);
+  if (path === '/api/auth/me') return handleMe(request, env);
+  if (path === '/api/auth/password-reset/request') return handlePasswordResetRequest(request, env);
+  if (path === '/api/auth/password-reset/confirm') return handlePasswordResetConfirm(request, env);
   if (path === '/ai' || path === '/ai/') {
     return env.ASSETS.fetch(new Request(new URL('/ai.html', request.url), { headers: request.headers }));
   }
   if (path === '/quiz' || path === '/quiz/') {
     return env.ASSETS.fetch(new Request(new URL('/quiz.html', request.url), { headers: request.headers }));
+  }
+  if (path === '/login' || path === '/login/') {
+    return env.ASSETS.fetch(new Request(new URL('/login.html', request.url), { headers: request.headers }));
+  }
+  if (path === '/signup' || path === '/signup/') {
+    return env.ASSETS.fetch(new Request(new URL('/signup.html', request.url), { headers: request.headers }));
+  }
+  if (path === '/account' || path === '/account/') {
+    return env.ASSETS.fetch(new Request(new URL('/account.html', request.url), { headers: request.headers }));
+  }
+  if (path === '/reset' || path === '/reset/') {
+    return env.ASSETS.fetch(new Request(new URL('/reset.html', request.url), { headers: request.headers }));
   }
   if (path === '/api/latest') return handleLatest(env);
   if (path.startsWith('/api/ingest/')) {
