@@ -11,7 +11,6 @@ import { handleTelegramHook, handleTelegramSetup } from './telegram.js';
 import { runAlerts, describeNow } from './alerts.js';
 import { handleAI } from './ai.js';
 import { withSecurityHeaders } from './security.js';
-import { getHomeHtml } from './homeHtml.js';
 import {
   handleSignup,
   handleLogin,
@@ -97,9 +96,23 @@ async function serveAsset(request, env) {
   if (response.ok && ct.includes('text/html')) {
     html = await response.text();
   }
-  // If public/index.html is still a stub, serve the embedded full page.
+  // If public/index.html is still a stub, load the last known-good page from main.
   if (!html.includes('id="temp"') || html.length < 5000) {
-    html = getHomeHtml();
+    try {
+      const upstream = await fetch(
+        'https://raw.githubusercontent.com/Dimasweather/AreaSkyPlans/main/public/index.html',
+        { cf: { cacheTtl: 300, cacheEverything: true } },
+      );
+      if (upstream.ok) html = await upstream.text();
+    } catch (e) {
+      console.error('Home HTML fallback failed');
+    }
+  }
+  if (!html.includes('id="temp"')) {
+    return new Response('Weather page is temporarily unavailable. Try /login or redeploy with public/index.html from main.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
   }
   if (!html.includes('id="nav-auth"') && html.includes('href="/ai">Ask AI</a>')) {
     html = html.replace(
