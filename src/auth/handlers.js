@@ -130,7 +130,23 @@ export async function handleSignup(request, env) {
     return json({ error: 'Could not create account. Please try again.' }, 500);
   }
 
-  const session = await createSession(env, request, id);
+  let session;
+  try {
+    session = await createSession(env, request, id);
+  } catch (e) {
+    // Do not leave an account behind when signup cannot establish its first session.
+    try {
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
+        env.DB.prepare('DELETE FROM users WHERE id = ?').bind(id),
+      ]);
+    } catch {
+      securityLog('auth.signup.rollback_failed', { userId: id });
+    }
+    securityLog('auth.signup.session_failed', { userId: id });
+    return json({ error: 'Could not complete signup. Please try again.' }, 500);
+  }
+
   securityLog('auth.signup.ok', { userId: id });
   return json(
     {
@@ -364,14 +380,31 @@ export async function handlePasswordResetConfirm(request, env) {
   if (!user) return genericFail();
 
   const hashed = await hashPassword(password);
-  await env.DB.prepare(
+  // Compare-and-swap consumption: only one request can change used_at from NULL.
+  // A second concurrent request sees changes === 0 and cannot change the password.
+  const consumed = await env.DB.prepare(
+    'UPDATE password_reset_tokens SET used_at = ? WHERE id = ? AND user_id = ? AND used_at IS NULL AND expires_at >= ?',
+  )
+    .bind(now, id, user.id, now)
+    .run();
+
+  if (consumed.meta?.changes !== 1) {
+    securityLog('auth.reset.confirm_replay', {});
+    return genericFail();
+  }
+
+  const updated = await env.DB.prepare(
     `UPDATE users SET password_hash = ?, password_salt = ?, password_algo = ?, password_iters = ?, updated_at = ?
      WHERE id = ?`,
   )
     .bind(hashed.hash, hashed.salt, hashed.algo, hashed.iters, now, user.id)
     .run();
 
-  await env.DB.prepare('UPDATE password_reset_tokens SET used_at = ? WHERE id = ?').bind(now, id).run();
+  if (updated.meta?.changes !== 1) {
+    securityLog('auth.reset.password_update_failed', { userId: user.id });
+    return json({ error: 'Could not update the password. Request a new reset link.' }, 500);
+  }
+
   await destroyAllUserSessions(env, user.id);
 
   securityLog('auth.reset.confirm_ok', { userId: user.id });
