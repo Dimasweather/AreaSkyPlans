@@ -39,6 +39,7 @@ async function readJson(request) {
   try {
     const raw = await request.text();
     if (raw.length > MAX_BODY) return { errorResponse: json({ error: 'Request body too large.' }, 413) };
+    if (!raw.trim()) return { body: {} };
     return { body: JSON.parse(raw) };
   } catch {
     return { errorResponse: json({ error: 'Invalid JSON body.' }, 400) };
@@ -48,6 +49,11 @@ async function readJson(request) {
 function requireDb(env) {
   if (!env.DB) return json({ error: 'Account system is not configured.' }, 503);
   return null;
+}
+
+function isUniqueConstraintError(err) {
+  const msg = String(err?.message || err || '').toLowerCase();
+  return msg.includes('unique') || msg.includes('constraint');
 }
 
 export async function handleSignup(request, env) {
@@ -69,6 +75,7 @@ export async function handleSignup(request, env) {
   if (!emailV.ok) return json({ error: emailV.error }, 400);
   const userV = validateUsername(body?.username);
   if (!userV.ok) return json({ error: userV.error }, 400);
+  const usernameNormalized = userV.value.toLowerCase();
   const password = typeof body?.password === 'string' ? body.password : '';
   const confirm = typeof body?.confirmPassword === 'string' ? body.confirmPassword : '';
   if (password !== confirm) return json({ error: 'Passwords do not match.' }, 400);
@@ -82,8 +89,8 @@ export async function handleSignup(request, env) {
     securityLog('auth.signup.duplicate_email', {});
     return json({ error: 'An account with that email or username already exists.' }, 409);
   }
-  const existingUser = await env.DB.prepare('SELECT id FROM users WHERE lower(username) = lower(?)')
-    .bind(userV.value)
+  const existingUser = await env.DB.prepare('SELECT id FROM users WHERE username_normalized = ?')
+    .bind(usernameNormalized)
     .first();
   if (existingUser) {
     securityLog('auth.signup.duplicate_username', {});
@@ -96,14 +103,15 @@ export async function handleSignup(request, env) {
 
   try {
     await env.DB.prepare(
-      `INSERT INTO users (id, email_normalized, email_display, username, password_hash, password_salt, password_algo, password_iters, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (id, email_normalized, email_display, username, username_normalized, password_hash, password_salt, password_algo, password_iters, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         id,
         emailV.value,
         emailV.display,
         userV.value,
+        usernameNormalized,
         hashed.hash,
         hashed.salt,
         hashed.algo,
@@ -113,6 +121,10 @@ export async function handleSignup(request, env) {
       )
       .run();
   } catch (e) {
+    if (isUniqueConstraintError(e)) {
+      securityLog('auth.signup.duplicate_race', {});
+      return json({ error: 'An account with that email or username already exists.' }, 409);
+    }
     securityLog('auth.signup.db_error', { code: 'insert_failed' });
     return json({ error: 'Could not create account. Please try again.' }, 500);
   }
@@ -207,8 +219,10 @@ export async function handleLogout(request, env) {
 
   const session = await getSessionUser(env, request);
   if (session) {
-    const { body } = await readJson(request).catch(() => ({ body: {} }));
-    if (!csrfOk(session, request, body?.csrf)) {
+    const parsed = await readJson(request);
+    if (parsed.errorResponse) return parsed.errorResponse;
+    const body = parsed.body || {};
+    if (!csrfOk(session, request, body.csrf)) {
       securityLog('auth.logout.csrf_fail', { userId: session.user.id });
       return json({ error: 'Invalid request.' }, 403);
     }
