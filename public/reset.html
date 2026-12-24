@@ -67,15 +67,16 @@ requestForm.addEventListener('submit', async (e) => {
   const btn = document.getElementById('request-submit');
   btn.disabled = true;
   showMsg(msg, '', '');
-  const { data } = await api('/api/auth/password-reset/request', {
+  const { ok, data } = await api('/api/auth/password-reset/request', {
     method: 'POST',
     body: { email: document.getElementById('email').value },
   });
   btn.disabled = false;
-  showMsg(msg, data?.message || 'If an account exists for that email, password reset instructions have been prepared.', 'ok');
-  if (data?.debugResetPath) {
-    showMsg(msg, (data.message || '') + ' Debug link: ' + data.debugResetPath, 'ok');
+  if (!ok) {
+    showMsg(msg, data?.error || 'Could not submit the request. Please try again.', 'error');
+    return;
   }
+  showMsg(msg, data?.message || 'If an account exists for that email, password reset instructions have been prepared.', 'ok');
 });
 
 confirmForm.addEventListener('submit', async (e) => {
