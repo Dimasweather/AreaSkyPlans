@@ -4,19 +4,24 @@ export async function api(path, { method = 'GET', body, csrf } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (csrf) headers['X-CSRF-Token'] = csrf;
-  const res = await fetch(path, {
-    method,
-    headers,
-    credentials: 'same-origin',
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  let data = null;
+
   try {
-    data = await res.json();
+    const res = await fetch(path, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    return { ok: res.ok, status: res.status, data };
   } catch {
-    data = null;
+    return { ok: false, status: 0, data: { error: 'Network error. Check your connection and try again.' } };
   }
-  return { ok: res.ok, status: res.status, data };
 }
 
 export function showMsg(el, text, type) {
