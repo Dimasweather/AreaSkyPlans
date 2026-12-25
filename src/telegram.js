@@ -19,7 +19,7 @@ const tg = (env, method, body) =>
 
 async function getSubs(env) { return (await env.WX.get('subs', 'json')) || []; }
 
-async function getUnit(env, chatId) {
+export async function getUnit(env, chatId) {
   const u = await env.WX.get(`unit:${chatId}`);
   return u === 'C' ? 'C' : 'F';
 }
@@ -37,6 +37,30 @@ export async function sendToAll(env, text) {
     try {
       const r = await tg(env, 'sendMessage', { chat_id: id, text });
       // Telegram often returns HTTP 200 even when the API call failed.
+      const result = await r.json().catch(() => null);
+      if (r.ok && result?.ok === true) ok++;
+      else if (result?.error_code === 403 ||
+               (result?.error_code === 400 && /chat not found|user is deactivated|bot was blocked/i.test(result.description || ''))) {
+        gone.push(id);
+      }
+    } catch (e) { /* try the next one */ }
+  }
+  if (gone.length) await env.WX.put('subs', JSON.stringify(subs.filter((s) => !gone.includes(s))));
+  return ok;
+}
+
+// Send a per-subscriber message. textFn(unit) returns the text for that unit ("F" or "C").
+// Reuses the same delivery / cleanup logic as sendToAll. Returns how many got a message.
+export async function sendToAllPersonalized(env, textFn) {
+  const subs = await getSubs(env);
+  let ok = 0;
+  const gone = [];
+  for (const id of subs) {
+    try {
+      const unit = await getUnit(env, id);
+      const text = await textFn(unit);
+      if (!text) continue;
+      const r = await tg(env, 'sendMessage', { chat_id: id, text });
       const result = await r.json().catch(() => null);
       if (r.ok && result?.ok === true) ok++;
       else if (result?.error_code === 403 ||
