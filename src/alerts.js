@@ -2,9 +2,10 @@
 //   morning summary (after 7 AM), freeze tonight (after 3 PM), rain likely tomorrow (after 5 PM),
 //   and a heads-up to the owner when the station goes quiet (and when it comes back).
 // Each message type is sent at most once a day. State is kept in KV under "alertstate".
-// Broadcast alerts stay in °F. /now respects each person's unit preference (°F or °C).
+// Temperature alerts (morning summary, freeze) respect each subscriber's unit preference (°F or °C),
+// same as /now. Non-temperature alerts are sent as a single broadcast.
 import { fetchForecast } from './forecast.js';
-import { sendToAll } from './telegram.js';
+import { sendToAll, sendToAllPersonalized } from './telegram.js';
 
 const TZ = 'America/New_York';
 const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -36,7 +37,7 @@ function currentTemp(station, fc, now) {
 }
 const rainWord = (p) => (p >= 60 ? 'rain likely' : p >= 30 ? 'rain possible' : 'rain unlikely');
 
-function fmtTemp(tempF, unit) {
+export function fmtTemp(tempF, unit) {
   if (unit === 'C') return Math.round((tempF - 32) * 5 / 9) + '°C';
   return Math.round(tempF) + '°F';
 }
@@ -55,7 +56,7 @@ export async function describeNow(env, unit = 'F', now = new Date(), forecastFn 
   return lines.length ? lines.join('\n') : "I can't get the weather right now. Try again in a few minutes.";
 }
 
-export async function runAlerts(env, now = new Date(), forecastFn = fetchForecast, send = sendToAll) {
+export async function runAlerts(env, now = new Date(), forecastFn = fetchForecast, send = sendToAll, sendPersonalized = sendToAllPersonalized) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.WX) return [];
   const before = JSON.stringify((await env.WX.get('alertstate', 'json')) || { sent: {}, offline: false });
   const st = JSON.parse(before);
@@ -65,9 +66,19 @@ export async function runAlerts(env, now = new Date(), forecastFn = fetchForecas
   try { fc = await forecastFn(env); } catch (e) { /* forecast down: station alerts can still run */ }
   const today = dateKey(now), hr = hourOf(now);
   const out = [];
+  // Broadcast (identical text for everyone)
   const once = async (type, text) => {
     if (st.sent[type] === today) return;
     if ((await send(env, text)) > 0) { st.sent[type] = today; out.push(text); }
+  };
+  // Per-subscriber text that respects unit preference (°F / °C)
+  const oncePersonalized = async (type, textFn) => {
+    if (st.sent[type] === today) return;
+    if ((await sendPersonalized(env, textFn)) > 0) {
+      st.sent[type] = today;
+      // Record a representative sample (F) so tests / logs still see content
+      out.push(await textFn('F'));
+    }
   };
 
   if (fc && hr >= 7 && hr < 12) {
@@ -75,15 +86,27 @@ export async function runAlerts(env, now = new Date(), forecastFn = fetchForecas
     const day = dayPeriods(fc, today);
     const hi = day.find((p) => p.isDaytime), lo = (fc.periods || []).find((p) => !p.isDaytime);
     const pop = tomorrowPop(fc, now);
-    const lines = ['Good morning from AreaSkyPlans!'];
-    if (cur) lines.push(`Now: ${cur.t}°F (${cur.src}).`);
-    if (hi || lo) lines.push(`Today: ${hi ? 'high ' + hi.temperature + '°F' : ''}${hi && lo ? ', ' : ''}${lo ? 'low ' + lo.temperature + '°F' : ''}${hi ? '. ' + hi.shortForecast + '.' : ''}`);
-    if (pop !== null) lines.push(`Tomorrow: ${pop}% chance of rain.`);
-    await once('summary', lines.join('\n'));
+    await oncePersonalized('summary', (unit) => {
+      const lines = ['Good morning from AreaSkyPlans!'];
+      if (cur) lines.push(`Now: ${fmtTemp(cur.t, unit)} (${cur.src}).`);
+      if (hi || lo) {
+        const hiPart = hi ? 'high ' + fmtTemp(hi.temperature, unit) : '';
+        const loPart = lo ? 'low ' + fmtTemp(lo.temperature, unit) : '';
+        const mid = hi && lo ? ', ' : '';
+        const forecast = hi ? '. ' + hi.shortForecast + '.' : '';
+        lines.push(`Today: ${hiPart}${mid}${loPart}${forecast}`);
+      }
+      if (pop !== null) lines.push(`Tomorrow: ${pop}% chance of rain.`);
+      return lines.join('\n');
+    });
   }
   if (fc && hr >= 15 && hr < 23) {
     const low = tonightLow(fc);
-    if (low !== null && low <= 32) await once('freeze', `Freeze tonight: the low is ${low}°F. Cover tender plants and bring pets inside.`);
+    // Threshold is always in °F (weather.gov / station data); display converts.
+    if (low !== null && low <= 32) {
+      await oncePersonalized('freeze', (unit) =>
+        `Freeze tonight: the low is ${fmtTemp(low, unit)}. Cover tender plants and bring pets inside.`);
+    }
   }
   if (fc && hr >= 17 && hr < 23) {
     const pop = tomorrowPop(fc, now);
